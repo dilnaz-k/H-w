@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Экзамен по специальности «Дизайн» — оценивание</title>
-<meta name="claude:search" content="Оценочный лист экзаменационной комиссии по специальности «Дизайн»: преподаватель вводит ФИО студента, выбирает задание (дизайн интерьера или автобусной остановки) и выставляет баллы по критериям; три члена комиссии оценивают оба задания, итог из 100 — среднее их баллов. Светлый минималистичный интерфейс с карточками критериев, кнопками плюс и минус, прогрессом и итоговой карточкой. Общая сводная таблица комиссии с редактированием, удалением и экспортом в CSV.">
+<meta name="claude:search" content="Оценочный лист экзамена по специальности «Дизайн»: преподаватель вводит ФИО студента и выставляет баллы по критериям двух заданий — дизайн интерьера и дизайн автобусной остановки. Итог из 100 считается автоматически как среднее двух заданий. Светлый интерфейс с карточками критериев, кнопками плюс и минус, прогрессом, итоговой карточкой и таблицей результатов с редактированием, удалением, копированием и экспортом в CSV.">
 <style>
   :root {
     --bg: #f5f6fa;
@@ -467,9 +467,9 @@
     <div class="card pad student-card">
       <div>
         <h1>Квалификационный экзамен по специальности «Дизайн»</h1>
-        <p class="lead">Каждый член комиссии оценивает студента по двум заданиям. Итоговый балл считается автоматически.</p>
+        <p class="lead">Оцените студента по обоим заданиям. Итоговый балл — среднее из двух заданий, считается автоматически.</p>
       </div>
-      <div class="student-fields three">
+      <div class="student-fields">
         <div>
           <label class="field-label" for="studentName">ФИО студента</label>
           <input class="input" id="studentName" type="text" list="studentList" placeholder="Например: Иванова Анна Сергеевна" autocomplete="off">
@@ -482,13 +482,6 @@
             <button type="button" data-exam="interior" class="active"><span class="num">1</span>Дизайн интерьера</button>
             <button type="button" data-exam="bus"><span class="num">2</span>Автобусная остановка</button>
           </div>
-        </div>
-        <div>
-          <div class="label-row">
-            <label class="field-label">Кто оценивает</label>
-            <button type="button" class="link-btn" data-action="members">Имена комиссии</button>
-          </div>
-          <div class="seg three" id="memberSeg"></div>
         </div>
       </div>
     </div>
@@ -534,7 +527,6 @@
               <div class="label">Студент</div>
               <div class="student" id="sumName">—</div>
               <div class="exam" id="sumExam"></div>
-              <div class="exam muted" id="sumMember"></div>
             </div>
           </div>
           <div class="progress">
@@ -558,10 +550,13 @@
     <div class="results-head">
       <div>
         <h1>Результаты экзамена</h1>
-        <p class="lead" id="resultsLead">Сводная таблица оценок всей комиссии.</p>
+        <p class="lead" id="resultsLead">Все оценённые студенты. Данные хранятся в этом браузере и не пропадут после закрытия страницы.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn" data-action="members">Имена комиссии</button>
+        <button class="btn" id="copyTable">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Копировать таблицу
+        </button>
         <button class="btn" id="exportCsv">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
           Экспорт в Excel (CSV)
@@ -574,8 +569,8 @@
     </div>
 
     <div class="formula">
-      <b>Как считается итог.</b> Балл каждого члена комиссии — среднее из двух заданий: (интерьер + остановка) ÷ 2.
-      Итоговый балл студента — среднее из баллов всех трёх членов комиссии.
+      <b>Как считается итог.</b> Итоговый балл студента — среднее из двух заданий: (интерьер + остановка) ÷ 2.
+      «Копировать таблицу» копирует результаты — их можно вставить в Excel или отправить коллегам, чтобы сложить оценки комиссии.
     </div>
 
     <div class="stats">
@@ -609,11 +604,10 @@
             <tr>
               <th class="hide-sm">№</th>
               <th>ФИО</th>
-              <th data-mh="1">Член 1</th>
-              <th data-mh="2">Член 2</th>
-              <th data-mh="3">Член 3</th>
-              <th>Итог</th>
-              <th class="hide-sm">Оценок</th>
+              <th>Интерьер</th>
+              <th>Остановка</th>
+              <th>Итог (средний)</th>
+              <th class="hide-sm">Статус</th>
               <th style="text-align:right">Действия</th>
             </tr>
           </thead>
@@ -650,25 +644,6 @@
   </div>
 </div>
 
-<!-- Members modal -->
-<div class="overlay" id="membersOverlay">
-  <div class="modal small" role="dialog" aria-modal="true">
-    <div class="modal-body">
-      <h3>Члены комиссии</h3>
-      <p>Имена видны в таблице результатов у всех. Можно оставить пустыми — тогда будет «Член комиссии 1, 2, 3».</p>
-      <div class="members-form">
-        <div><label class="field-label" for="mn1">Член комиссии 1</label><input class="input" id="mn1" maxlength="80" placeholder="ФИО"></div>
-        <div><label class="field-label" for="mn2">Член комиссии 2</label><input class="input" id="mn2" maxlength="80" placeholder="ФИО"></div>
-        <div><label class="field-label" for="mn3">Член комиссии 3</label><input class="input" id="mn3" maxlength="80" placeholder="ФИО"></div>
-      </div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn" id="mCancel">Отмена</button>
-      <button class="btn primary" id="mSave">Сохранить</button>
-    </div>
-  </div>
-</div>
-
 <!-- Confirm modal -->
 <div class="overlay" id="confirmOverlay">
   <div class="modal small" role="alertdialog" aria-modal="true">
@@ -694,7 +669,6 @@
   if (IN_CLAUDE) document.getElementById('vPrint').style.display = 'none';
 
   /* ================== Конфигурация ================== */
-  const MEMBERS = [1, 2, 3];
   const EXAM_KEYS = ['interior', 'bus'];
   const SECTION_META = [
     { key: 'concept', title: 'Дизайн-концепция',       color: 'var(--s1)' },
@@ -787,7 +761,8 @@
   const normName = n => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase().replace(/ё/g, 'е');
   function hash(s) { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); }
   const skeyOf = name => 's' + hash(normName(name));
-  const evalId = (skey, exam, m) => `${skey}_${exam}_m${m}`;
+  const evalId = (skey, exam) => `${skey}_${exam}`;
+  const BOM = String.fromCharCode(0xFEFF);
   function scoreColor(total) {
     if (total >= 85) return { bg: '#e9f8ef', fg: '#15803d' };
     if (total >= 70) return { bg: '#eef0ff', fg: '#3730a3' };
@@ -809,6 +784,7 @@
     doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>',
   };
 
+
   /* ================== Расчёты ================== */
   function computeTotals(rec) {
     const crit = criteriaOf(rec.exam);
@@ -822,51 +798,27 @@
     return { sections, total, filled, count: crit.length, complete: filled === crit.length };
   }
 
-  // Сводка по одному студенту: баллы каждого члена комиссии и общий итог
+  // Сводка по студенту: интерьер, остановка и итог как их среднее
   function studentSummary(skey) {
     const evs = evals.filter(e => e.skey === skey);
-    const members = {};
-    MEMBERS.forEach(m => members[m] = { interior: null, bus: null, avg: null });
-    evs.forEach(e => { if (members[e.member]) members[e.member][e.exam] = { ev: e, t: computeTotals(e) }; });
-    const avgs = [];
-    MEMBERS.forEach(m => {
-      const x = members[m];
-      if (x.interior && x.bus) { x.avg = (x.interior.t.total + x.bus.t.total) / 2; avgs.push(x.avg); }
-    });
+    const x = { interior: null, bus: null };
+    evs.forEach(e => x[e.exam] = { ev: e, t: computeTotals(e) });
+    const final = x.interior && x.bus ? (x.interior.t.total + x.bus.t.total) / 2 : null;
     const latest = evs.reduce((a, e) => (!a || e.updatedAt > a.updatedAt ? e : a), null);
-    const completeCount = evs.filter(e => computeTotals(e).complete).length;
-    const need = MEMBERS.length * EXAM_KEYS.length;
-    return {
-      skey, name: latest ? latest.name : '', evs, members,
-      final: avgs.length ? avgs.reduce((a, b) => a + b, 0) / avgs.length : null,
-      membersDone: avgs.length, count: evs.length, completeCount, need,
-      done: completeCount === need, updatedAt: latest ? latest.updatedAt : 0,
-    };
+    const done = !!(x.interior && x.bus && x.interior.t.complete && x.bus.t.complete);
+    return { skey, name: latest ? latest.name : '', evs, ...x, final, done, count: evs.length, updatedAt: latest ? latest.updatedAt : 0 };
   }
-  function allStudents() {
-    const keys = [...new Set(evals.map(e => e.skey))];
-    return keys.map(studentSummary);
-  }
+  const allStudents = () => [...new Set(evals.map(e => e.skey))].map(studentSummary);
 
-  /* ================== Хранилище ================== */
-  const LS_EVALS = 'designExam.evals.v2';
-  const LS_MEMBERS = 'designExam.members.v2';
-  const LS_DRAFT = 'designExam.draft.v2';
-  const LS_ME = 'designExam.me.v2';
-  const LS_OLD = 'designExam.records.v1';
-
+  /* ================== Хранилище (localStorage) ================== */
+  const LS_EVALS = 'designExam.evals.v3';
+  const LS_DRAFT = 'designExam.draft.v3';
+  const LS_V2 = 'designExam.evals.v2';
+  const LS_V1 = 'designExam.records.v1';
   let evals = [];
-  let memberNames = { 1: '', 2: '', 3: '' };
-  let db = null;           // общая база (если сайт открыт по ссылке Claude)
-  let ready = !IN_CLAUDE;  // можно ли сохранять
-  let canWrite = true;
-
-  const memberLabel = m => (memberNames[m] || '').trim() || `Член комиссии ${m}`;
-  const memberShort = m => (memberNames[m] || '').trim() || `Член ${m}`;
 
   function validEval(e) {
-    return e && typeof e.id === 'string' && EXAMS[e.exam] && MEMBERS.includes(e.member) &&
-      typeof e.name === 'string' && e.name.trim() && e.scores && typeof e.scores === 'object';
+    return e && EXAMS[e.exam] && typeof e.name === 'string' && e.name.trim() && e.scores && typeof e.scores === 'object';
   }
   function cleanEval(e) {
     const scores = {};
@@ -874,125 +826,47 @@
       const v = e.scores[c.id];
       if (typeof v === 'number' && v >= 0 && v <= c.max) scores[c.id] = Math.round(v);
     });
+    const skey = skeyOf(e.name);
     return {
-      id: e.id, skey: typeof e.skey === 'string' ? e.skey : skeyOf(e.name), name: e.name.slice(0, 200), exam: e.exam, member: e.member,
-      scores, comment: String(e.comment || '').slice(0, 5000), createdAt: +e.createdAt || Date.now(), updatedAt: +e.updatedAt || Date.now(),
+      id: evalId(skey, e.exam), skey, name: e.name.trim().slice(0, 200), exam: e.exam, scores,
+      comment: String(e.comment || '').slice(0, 5000), createdAt: +e.createdAt || Date.now(), updatedAt: +e.updatedAt || Date.now(),
     };
   }
-
   function loadLocal() {
-    try {
-      const r = JSON.parse(localStorage.getItem(LS_EVALS));
-      if (Array.isArray(r)) evals = r.filter(validEval).map(cleanEval);
-      else {
-        // перенос результатов из прошлой версии сайта (записывались как член комиссии 1)
-        const old = JSON.parse(localStorage.getItem(LS_OLD));
-        if (Array.isArray(old)) {
-          const map = new Map();
-          old.filter(o => o && EXAMS[o.exam] && o.name && o.scores).forEach(o => {
-            const skey = skeyOf(o.name);
-            const id = evalId(skey, o.exam, 1);
-            const prev = map.get(id);
-            if (!prev || (o.updatedAt || 0) > prev.updatedAt) map.set(id, cleanEval({ ...o, id, skey, member: 1 }));
-          });
-          evals = [...map.values()];
-          saveLocal();
-        }
-      }
-    } catch {}
-    try {
-      const m = JSON.parse(localStorage.getItem(LS_MEMBERS));
-      if (m && typeof m === 'object') MEMBERS.forEach(i => memberNames[i] = String(m[i] || ''));
-    } catch {}
+    const read = k => { try { const r = JSON.parse(localStorage.getItem(k)); return Array.isArray(r) ? r : null; } catch { return null; } };
+    const cur = read(LS_EVALS);
+    if (cur) { evals = cur.filter(validEval).map(cleanEval); return; }
+    // перенос из прошлых версий сайта: на студента и задание остаётся последняя оценка
+    const old = [...(read(LS_V1) || []), ...(read(LS_V2) || [])].filter(validEval).map(cleanEval);
+    const map = new Map();
+    old.forEach(e => { const p = map.get(e.id); if (!p || e.updatedAt > p.updatedAt) map.set(e.id, e); });
+    evals = [...map.values()];
+    if (evals.length) saveLocal();
   }
   function saveLocal() {
-    try { localStorage.setItem(LS_EVALS, JSON.stringify(evals)); localStorage.setItem(LS_MEMBERS, JSON.stringify(memberNames)); return true; }
+    try { localStorage.setItem(LS_EVALS, JSON.stringify(evals)); return true; }
     catch { toast('Не удалось сохранить: хранилище браузера недоступно', 'err'); return false; }
   }
-
-  async function storePut(rec) {
+  function storePut(rec) {
     const i = evals.findIndex(e => e.id === rec.id);
     if (i >= 0) evals[i] = rec; else evals.push(rec);
-    if (db) {
-      try { await db.doc('evals/' + rec.id).set(rec); return true; }
-      catch (e) { toast(e?.code === 'invalid_argument' ? 'Нет прав на запись в общую таблицу' : 'Не удалось сохранить в общую таблицу — проверьте интернет', 'err'); return false; }
-    }
     return saveLocal();
   }
-  async function storeRemove(id) {
-    evals = evals.filter(e => e.id !== id);
-    if (db) {
-      try { await db.doc('evals/' + id).delete(); return true; }
-      catch { toast('Не удалось удалить из общей таблицы', 'err'); return false; }
-    }
-    return saveLocal();
-  }
-  async function storeMembers() {
-    if (db) {
-      try { await db.doc('config/members').set({ names: { ...memberNames } }); return true; }
-      catch { toast('Не удалось сохранить имена в общую таблицу', 'err'); return false; }
-    }
-    return saveLocal();
-  }
-
-  function setChip(text, kind = '') {
-    const c = $('#modeChip');
-    c.textContent = text;
-    c.className = 'mode-chip ' + kind;
-  }
-
-  async function initCloud() {
-    setChip('Подключение…');
-    let d = null;
-    try { d = await claude.use('db'); } catch {}
-    if (!d) {
-      loadLocal(); ready = true;
-      setChip('Сохраняется в этом браузере');
-      $('#resultsLead').textContent = 'Общая таблица недоступна (нужно войти в аккаунт Claude). Оценки сохраняются только в этом браузере.';
-      refreshAll();
-      return;
-    }
-    db = d; ready = true;
-    try {
-      const u = await claude.use('user');
-      const c = u ? await u.can('data.write') : null;
-      if (c === false) canWrite = false;
-    } catch {}
-    setChip(canWrite ? 'Загрузка общей таблицы…' : 'Только просмотр', canWrite ? '' : 'warn');
-    $('#resultsLead').textContent = 'Общая таблица комиссии: оценки всех членов комиссии появляются здесь сразу после сохранения.';
-    const timer = setTimeout(() => setChip('Нет связи с общей таблицей', 'warn'), 10000);
-    db.collection('evals').onSnapshot(snap => {
-      evals = snap.docs.map(x => x.data()).filter(validEval).map(cleanEval);
-      if (!snap.metadata.fromCache) {
-        clearTimeout(timer);
-        setChip(canWrite ? 'Общая таблица комиссии' : 'Только просмотр', canWrite ? 'ok' : 'warn');
-      }
-      refreshAll();
-    }, () => { clearTimeout(timer); setChip('Общая таблица недоступна', 'warn'); });
-    db.doc('config/members').onSnapshot(s => {
-      const n = s.exists ? s.data()?.names : null;
-      if (n && typeof n === 'object') {
-        MEMBERS.forEach(i => memberNames[i] = String(n[i] || '').slice(0, 80));
-        renderMemberSeg(); refreshAll();
-      }
-    }, () => {});
-  }
+  function storeRemove(id) { evals = evals.filter(e => e.id !== id); return saveLocal(); }
 
   /* ================== Состояние формы ================== */
-  const savedMe = (() => { try { const v = +localStorage.getItem(LS_ME); return MEMBERS.includes(v) ? v : 1; } catch { return 1; } })();
-  const emptyState = (exam = 'interior', member = savedMe) => ({ editingId: null, name: '', exam, member, scores: {}, comment: '' });
+  const emptyState = (exam = 'interior') => ({ editingId: null, name: '', exam, scores: {}, comment: '' });
   let state = (() => {
     try {
       const d = JSON.parse(localStorage.getItem(LS_DRAFT));
-      if (d && EXAMS[d.exam] && typeof d.scores === 'object' && MEMBERS.includes(d.member)) return { ...emptyState(), ...d };
+      if (d && EXAMS[d.exam] && d.scores && typeof d.scores === 'object') return { ...emptyState(), ...d };
     } catch {}
     return emptyState();
   })();
   function snapshot(s = state) {
-    return { name: normName(s.name), exam: s.exam, member: s.member, scores: Object.fromEntries(Object.entries(s.scores || {}).filter(([, v]) => typeof v === 'number').sort()), comment: (s.comment || '').trim() };
+    return { name: normName(s.name), exam: s.exam, scores: Object.fromEntries(Object.entries(s.scores || {}).filter(([, v]) => typeof v === 'number').sort()), comment: (s.comment || '').trim() };
   }
-  let baseline = JSON.stringify(snapshot(emptyState(state.exam, state.member)));
-  if (state.editingId) baseline = '__restored__';
+  let baseline = JSON.stringify(snapshot(emptyState(state.exam)));
   const isDirty = () => JSON.stringify(snapshot()) !== baseline;
   const isBlank = () => !state.name.trim() && !state.comment.trim() && !Object.values(state.scores).some(v => typeof v === 'number');
   function saveDraft() { try { localStorage.setItem(LS_DRAFT, JSON.stringify(state)); } catch {} }
@@ -1101,7 +975,7 @@
       <div class="rc-top">
         <span class="rc-status">${status}</span>
         <div class="rc-name">${esc(name)}</div>
-        <div class="rc-exam">«${EXAMS[rec.exam].title}» · оценивает: ${esc(memberLabel(rec.member))}</div>
+        <div class="rc-exam">Экзамен: «${EXAMS[rec.exam].title}»</div>
       </div>
       <div class="rc-body">
         <div class="rc-list">
@@ -1121,13 +995,10 @@
       : '<span class="muted">—</span>';
     return `
       <table class="matrix">
-        <thead><tr><th>Член комиссии</th><th>Интерьер</th><th>Остановка</th><th>Средний</th></tr></thead>
-        <tbody>${MEMBERS.map(m => {
-          const x = sum.members[m];
-          return `<tr><td>${esc(memberLabel(m))}</td><td>${cell(x.interior)}</td><td>${cell(x.bus)}</td><td class="avg">${fmt1(x.avg)}</td></tr>`;
-        }).join('')}</tbody>
-        <tfoot><tr><td colspan="3">Итоговый балл студента${sum.done ? '' : ' <span class="pill draft" style="margin-left:6px">предварительно</span>'}</td><td class="fin">${fmt1(sum.final)}</td></tr></tfoot>
-      </table>`;
+        <thead><tr><th>Дизайн интерьера</th><th>Автобусная остановка</th><th>Итог (среднее)</th></tr></thead>
+        <tbody><tr><td style="text-align:center">${cell(sum.interior)}</td><td>${cell(sum.bus)}</td><td class="fin">${fmt1(sum.final)}</td></tr></tbody>
+      </table>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">${sum.final == null ? 'Итог появится, когда будут оценены оба задания.' : `(${sum.interior.t.total} + ${sum.bus.t.total}) ÷ 2 = ${fmt1(sum.final)}`}${sum.final != null && !sum.done ? ' · есть незавершённые оценки' : ''}</p>`;
   }
 
   function updateAll() {
@@ -1152,7 +1023,6 @@
     $('#ringArc').style.strokeDashoffset = 314.16 * (1 - t.total / 100);
     $('#sumName').textContent = state.name.trim() || '—';
     $('#sumExam').textContent = EXAMS[state.exam].title;
-    $('#sumMember').textContent = 'Оценивает: ' + memberLabel(state.member);
     $('#sumProgress').textContent = `${t.filled} из ${t.count}`;
     $('#sumBar i').style.width = (t.filled / t.count * 100) + '%';
     $('#sumBar').classList.toggle('done', t.complete);
@@ -1170,40 +1040,34 @@
       : `<span class="pill draft">Предварительно</span> Осталось заполнить ${left} ${plural(left, 'критерий', 'критерия', 'критериев')}.`;
     $('#finalCard').innerHTML = resultCardHTML(state, t);
 
-    // сводка по студенту из сохранённых оценок
     const ov = $('#overview');
     const name = state.name.trim();
     const skey = name ? skeyOf(name) : null;
     if (skey && evals.some(e => e.skey === skey)) {
       const sum = studentSummary(skey);
       ov.style.display = '';
-      ov.innerHTML = `<h3>Сводка по студенту: ${esc(sum.name)}</h3><p class="lead">По сохранённым оценкам всей комиссии. Нажмите на балл, чтобы открыть оценку.</p>${matrixHTML(sum)}`;
+      ov.innerHTML = `<h3>Сводка по студенту: ${esc(sum.name)}</h3><p class="lead">По сохранённым оценкам. Нажмите на балл, чтобы открыть оценку.</p>${matrixHTML(sum)}`;
     } else { ov.style.display = 'none'; ov.innerHTML = ''; }
 
-    // подсказка: эта оценка уже есть
     const hint = $('#nameHint');
-    const id = skey ? evalId(skey, state.exam, state.member) : null;
+    const id = skey ? evalId(skey, state.exam) : null;
     const existing = id && evals.find(e => e.id === id);
     if (existing && state.editingId !== id) {
-      hint.innerHTML = `<span>${esc(memberLabel(state.member))} уже оценил(а) этого студента по заданию «${EXAMS[state.exam].short}»: <b>${computeTotals(existing).total}</b> баллов.</span><button class="btn sm" data-edit-eval="${esc(id)}">Открыть эту оценку</button>`;
+      hint.innerHTML = `<span>Этот студент уже оценён по заданию «${EXAMS[state.exam].short}»: <b>${computeTotals(existing).total}</b> баллов.</span><button class="btn sm" data-edit-eval="${esc(id)}">Открыть эту оценку</button>`;
       hint.classList.add('show');
     } else hint.classList.remove('show');
 
     const editing = state.editingId && evals.find(r => r.id === state.editingId);
     $('#editBanner').classList.toggle('show', !!editing);
-    if (editing) $('#editName').textContent = `${editing.name} · ${EXAMS[editing.exam].short} · ${memberLabel(editing.member)}`;
+    if (editing) $('#editName').textContent = `${editing.name} · ${EXAMS[editing.exam].short}`;
   }
 
   function renderExamSeg() { $$('#examSeg [data-exam]').forEach(b => b.classList.toggle('active', b.dataset.exam === state.exam)); }
-  function renderMemberSeg() {
-    $('#memberSeg').innerHTML = MEMBERS.map(m =>
-      `<button type="button" data-member="${m}" class="${state.member === m ? 'active' : ''}" title="${esc(memberLabel(m))}"><span class="num">${m}</span><span class="lbl">${esc((memberNames[m] || '').trim() || 'Член ' + m)}</span></button>`).join('');
-  }
   function fillForm() {
     $('#studentName').value = state.name;
     $('#studentName').classList.remove('invalid');
     $('#comment').value = state.comment;
-    renderExamSeg(); renderMemberSeg();
+    renderExamSeg();
     buildSections();
   }
 
@@ -1264,20 +1128,12 @@
     }
     state.exam = b.dataset.exam;
     state.scores = {};
+    if (state.editingId) { state.editingId = null; baseline = JSON.stringify(snapshot(emptyState(state.exam))); }
     renderExamSeg(); buildSections(); saveDraft();
-  });
-  $('#memberSeg').addEventListener('click', e => {
-    const b = e.target.closest('[data-member]');
-    if (!b) return;
-    state.member = +b.dataset.member;
-    try { localStorage.setItem(LS_ME, String(state.member)); } catch {}
-    renderMemberSeg(); updateAll(); saveDraft();
   });
 
   /* ================== Сохранение ================== */
   async function saveResult() {
-    if (!ready) { toast('Подождите, идёт подключение к общей таблице', 'err'); return; }
-    if (!canWrite) { toast('У вас доступ только для просмотра', 'err'); return; }
     const name = state.name.trim().replace(/\s+/g, ' ');
     if (!name) {
       showView('eval');
@@ -1297,27 +1153,26 @@
       if (!ok) return;
     }
     const skey = skeyOf(name);
-    const id = evalId(skey, state.exam, state.member);
+    const id = evalId(skey, state.exam);
     const existing = evals.find(e => e.id === id);
     if (existing && state.editingId !== id) {
       const ok = await confirmDialog({
         title: 'Оценка уже есть',
-        text: `${esc(memberLabel(state.member))} уже оценил(а) студента <b>${esc(existing.name)}</b> по заданию «${EXAMS[state.exam].title}» на ${computeTotals(existing).total} баллов. Заменить её новой?`,
-        ok: 'Заменить', danger: true,
+        text: `Студент <b>${esc(existing.name)}</b> уже оценён по заданию «${EXAMS[state.exam].title}» на ${computeTotals(existing).total} баллов. Заменить эту оценку новой?`,
+        ok: 'Заменить',
       });
       if (!ok) return;
     }
     const now = Date.now();
     const old = state.editingId && evals.find(e => e.id === state.editingId);
     const rec = {
-      id, skey, name, exam: state.exam, member: state.member,
+      id, skey, name, exam: state.exam,
       scores: Object.fromEntries(Object.entries(state.scores).filter(([, v]) => typeof v === 'number')),
       comment: state.comment.trim(),
       createdAt: (existing && existing.createdAt) || (old && old.createdAt) || now, updatedAt: now,
     };
-    const okPut = await storePut(rec);
-    if (!okPut) { refreshAll(); return; }
-    if (old && old.id !== id) await storeRemove(old.id); // ФИО, задание или член комиссии изменились при редактировании
+    if (!storePut(rec)) return;
+    if (old && old.id !== id) storeRemove(old.id); // при редактировании изменили ФИО
     state.editingId = id;
     state.name = name;
     $('#studentName').value = name;
@@ -1325,7 +1180,8 @@
     saveDraft();
     refreshAll();
     const sum = studentSummary(skey);
-    toast(`Сохранено: ${name} — ${t.total} из 100` + (sum.final != null ? ` · итог студента ${fmt1(sum.final)}` : ''));
+    const other = state.exam === 'interior' ? 'bus' : 'interior';
+    toast(`Сохранено: ${name} — ${t.total} из 100` + (sum.final != null ? ` · итог ${fmt1(sum.final)}` : ` · осталось задание «${EXAMS[other].short}»`));
   }
 
   async function newStudent({ force = false } = {}) {
@@ -1337,7 +1193,7 @@
       });
       if (!ok) return false;
     }
-    state = emptyState(state.exam, state.member);
+    state = emptyState(state.exam);
     baseline = JSON.stringify(snapshot());
     fillForm(); saveDraft();
     showView('eval');
@@ -1365,7 +1221,7 @@
       });
       if (!ok) return;
     }
-    state = { editingId: r.id, name: r.name, exam: r.exam, member: r.member, scores: { ...r.scores }, comment: r.comment || '' };
+    state = { editingId: r.id, name: r.name, exam: r.exam, scores: { ...r.scores }, comment: r.comment || '' };
     baseline = JSON.stringify(snapshot());
     fillForm(); saveDraft();
     closeView();
@@ -1376,15 +1232,14 @@
   async function deleteEval(id) {
     const r = evals.find(e => e.id === id);
     if (!r) return false;
-    if (!canWrite) { toast('У вас доступ только для просмотра', 'err'); return false; }
     const ok = await confirmDialog({
       title: 'Удалить оценку?',
-      text: `Оценка члена комиссии «${esc(memberLabel(r.member))}» для <b>${esc(r.name)}</b> по заданию «${EXAMS[r.exam].title}» (${computeTotals(r).total} баллов) будет удалена.`,
+      text: `Оценка студента <b>${esc(r.name)}</b> по заданию «${EXAMS[r.exam].title}» (${computeTotals(r).total} баллов) будет удалена.`,
       ok: 'Удалить',
     });
     if (!ok) return false;
-    await storeRemove(id);
-    if (state.editingId === id) { state.editingId = null; baseline = JSON.stringify(snapshot(emptyState(state.exam, state.member))); saveDraft(); }
+    storeRemove(id);
+    if (state.editingId === id) { state.editingId = null; baseline = JSON.stringify(snapshot(emptyState(state.exam))); saveDraft(); }
     refreshAll();
     toast('Оценка удалена');
     return true;
@@ -1393,14 +1248,13 @@
   async function deleteStudent(skey) {
     const sum = studentSummary(skey);
     if (!sum.count) return false;
-    if (!canWrite) { toast('У вас доступ только для просмотра', 'err'); return false; }
     const ok = await confirmDialog({
       title: 'Удалить студента?',
-      text: `Все оценки студента <b>${esc(sum.name)}</b> (${sum.count} ${plural(sum.count, 'оценка', 'оценки', 'оценок')} от членов комиссии) будут удалены без возможности восстановления.`,
+      text: `Все оценки студента <b>${esc(sum.name)}</b> (${sum.count} ${plural(sum.count, 'задание', 'задания', 'заданий')}) будут удалены без возможности восстановления.`,
       ok: 'Удалить',
     });
     if (!ok) return false;
-    for (const e of sum.evs) await storeRemove(e.id);
+    sum.evs.forEach(e => storeRemove(e.id));
     if (state.editingId && !evals.some(e => e.id === state.editingId)) { state.editingId = null; saveDraft(); }
     refreshAll();
     toast('Студент удалён');
@@ -1419,7 +1273,7 @@
     const ed = e.target.closest('[data-edit-eval]');
     if (ed) { editEval(ed.dataset.editEval); return; }
     const del = e.target.closest('[data-del-eval]');
-    if (del) { deleteEval(del.dataset.delEval).then(ok => { if (ok && viewingKey) { if (evals.some(x => x.skey === viewingKey)) openStudent(viewingKey); else closeView(); } }); return; }
+    if (del) { deleteEval(del.dataset.delEval); return; }
     const a = e.target.closest('[data-action]');
     if (!a) return;
     const act = a.dataset.action;
@@ -1430,7 +1284,6 @@
       else newStudent();
     }
     else if (act === 'reset') resetScores();
-    else if (act === 'members') openMembers();
   });
 
   document.addEventListener('keydown', e => {
@@ -1471,7 +1324,6 @@
     const c = $('#tabCount');
     c.textContent = students.length;
     c.classList.toggle('zero', students.length === 0);
-    MEMBERS.forEach(m => { $(`[data-mh="${m}"]`).textContent = memberShort(m); });
 
     const finals = students.filter(s => s.final != null).map(s => s.final);
     $('#stCount').textContent = students.length;
@@ -1480,17 +1332,18 @@
     $('#stDone').innerHTML = `${students.filter(s => s.done).length} <small>из ${students.length}</small>`;
 
     const list = filteredStudents();
+    const ex = x => x ? `<b>${x.t.total}</b>${x.t.complete ? '' : '<small>не завершено</small>'}` : '<b class="muted">—</b>';
     $('#tbody').innerHTML = list.map((s, i) => {
       const col = s.final != null ? scoreColor(s.final) : { bg: '#eef0f5', fg: '#8a909e' };
+      const status = s.done ? '<span class="pill done">Оценён</span>'
+        : `<span class="pill draft">${!s.interior ? 'Нет интерьера' : !s.bus ? 'Нет остановки' : 'Не завершено'}</span>`;
       return `<tr data-skey="${esc(s.skey)}">
         <td class="hide-sm muted">${i + 1}</td>
         <td class="name-cell" data-open>${esc(s.name)}</td>
-        ${MEMBERS.map(m => {
-          const x = s.members[m];
-          return `<td class="mcell"><b${x.avg == null ? ' class="muted"' : ''}>${fmt1(x.avg)}</b><small>И ${x.interior ? x.interior.t.total : '—'} · О ${x.bus ? x.bus.t.total : '—'}</small></td>`;
-        }).join('')}
-        <td><span class="score-pill" style="background:${col.bg};color:${col.fg}">${fmt1(s.final)}</span>${s.done ? '' : '<div class="muted" style="font-size:11px;margin-top:2px">предварительно</div>'}</td>
-        <td class="hide-sm">${s.done ? '<span class="pill done">6 из 6</span>' : `<span class="pill draft">${s.completeCount} из ${s.need}</span>`}</td>
+        <td class="mcell">${ex(s.interior)}</td>
+        <td class="mcell">${ex(s.bus)}</td>
+        <td><span class="score-pill" style="background:${col.bg};color:${col.fg}">${fmt1(s.final)}</span></td>
+        <td class="hide-sm">${status}</td>
         <td><div class="row-actions">
           <button class="icon-btn" data-open title="Открыть">${ICONS.eye}</button>
           <button class="icon-btn del" data-del title="Удалить студента">${ICONS.trash}</button>
@@ -1522,14 +1375,15 @@
     const sum = studentSummary(skey);
     if (!sum.count) { closeView(); return; }
     viewingKey = skey;
-    const blocks = MEMBERS.flatMap(m => EXAM_KEYS.map(ex => sum.members[m][ex])).filter(Boolean).map(({ ev, t }) => `
+    const blocks = EXAM_KEYS.map(ex => sum[ex]).filter(Boolean).map(({ ev, t }) => `
       <div class="card detail-sec eval-block">
-        <h4><span>${esc(memberLabel(ev.member))} · ${EXAMS[ev.exam].title} — ${t.total} / 100${t.complete ? '' : ' <span class="pill draft">не завершено</span>'}</span>
+        <h4><span>${EXAMS[ev.exam].title} — ${t.total} / 100${t.complete ? '' : ' <span class="pill draft">не завершено</span>'}</span>
           <span class="btns no-print"><button class="icon-btn" data-edit-eval="${esc(ev.id)}" title="Редактировать">${ICONS.edit}</button><button class="icon-btn del" data-del-eval="${esc(ev.id)}" title="Удалить оценку">${ICONS.trash}</button></span></h4>
-        ${criteriaOf(ev.exam).map(c => {
-          const v = ev.scores[c.id];
-          return `<div class="detail-row"><span><span class="muted">${c.code}</span>&nbsp; ${esc(c.name)}</span>${typeof v === 'number' ? `<b>${v} / ${c.max}</b>` : `<b class="empty-v">— / ${c.max}</b>`}</div>`;
-        }).join('')}
+        ${SECTION_META.map(s => `<div class="detail-row" style="background:#fafbfd"><b style="font-weight:600">${s.title}</b><b>${t.sections[s.key].sum} / ${t.sections[s.key].max}</b></div>` +
+          criteriaOf(ev.exam).filter(c => c.section === s.key).map(c => {
+            const v = ev.scores[c.id];
+            return `<div class="detail-row"><span><span class="muted">${c.code}</span>&nbsp; ${esc(c.name)}</span>${typeof v === 'number' ? `<b>${v} / ${c.max}</b>` : `<b class="empty-v">— / ${c.max}</b>`}</div>`;
+          }).join('')).join('')}
         ${ev.comment ? `<div class="detail-row"><span style="white-space:pre-wrap"><span class="muted">Комментарий:</span> ${esc(ev.comment)}</span></div>` : ''}
         <div class="detail-row muted" style="font-size:12px"><span>Сохранено: ${fmtDate(ev.updatedAt)}</span></div>
       </div>`).join('');
@@ -1537,7 +1391,7 @@
       <div class="card pad">
         <div class="final-head">
           <div><div class="muted" style="font-size:12px;font-weight:600">СТУДЕНТ</div><h2 style="font-size:22px">${esc(sum.name)}</h2>
-            <div class="muted" style="font-size:13px">${sum.done ? 'Все 6 оценок выставлены' : `Выставлено ${sum.completeCount} из ${sum.need} оценок — итог предварительный`}</div></div>
+            <div class="muted" style="font-size:13px">${sum.done ? 'Оба задания оценены' : 'Оценка не завершена'}</div></div>
           <div class="big"><div class="n">${fmt1(sum.final)}</div><div class="t">итоговый балл из 100</div></div>
         </div>
         ${matrixHTML(sum)}
@@ -1553,9 +1407,7 @@
   }
   $('#viewOverlay').addEventListener('click', e => { if (e.target.id === 'viewOverlay' || e.target.closest('[data-close]')) closeView(); });
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || $('#confirmOverlay').classList.contains('show')) return;
-    if ($('#membersOverlay').classList.contains('show')) closeMembers();
-    else if ($('#viewOverlay').classList.contains('show')) closeView();
+    if (e.key === 'Escape' && !$('#confirmOverlay').classList.contains('show') && $('#viewOverlay').classList.contains('show')) closeView();
   });
   $('#vDelete').addEventListener('click', async () => { if (viewingKey && await deleteStudent(viewingKey)) closeView(); });
   $('#vPrint').addEventListener('click', () => {
@@ -1564,65 +1416,55 @@
     setTimeout(() => document.body.classList.remove('printing'), 300);
   });
 
-  /* ================== Имена комиссии ================== */
-  function openMembers() {
-    MEMBERS.forEach(m => $('#mn' + m).value = memberNames[m] || '');
-    $('#membersOverlay').classList.add('show');
-    setTimeout(() => $('#mn1').focus(), 30);
+  /* ================== Экспорт и копирование ================== */
+  const num = n => n == null ? '' : String(Math.round(n * 100) / 100).replace('.', ',');
+  function summaryRows() {
+    const students = allStudents().sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+    const rows = [['№', 'ФИО', 'Дизайн интерьера (из 100)', 'Автобусная остановка (из 100)', 'Итоговый балл (среднее)', 'Статус']];
+    students.forEach((s, i) => rows.push([i + 1, s.name, s.interior ? s.interior.t.total : '', s.bus ? s.bus.t.total : '', num(s.final), s.done ? 'Оценён' : 'Не завершено']));
+    return rows;
   }
-  function closeMembers() { $('#membersOverlay').classList.remove('show'); }
-  $('#mCancel').addEventListener('click', closeMembers);
-  $('#membersOverlay').addEventListener('click', e => { if (e.target.id === 'membersOverlay') closeMembers(); });
-  $('#mSave').addEventListener('click', async () => {
-    if (!ready) { toast('Подождите, идёт подключение к общей таблице', 'err'); return; }
-    if (!canWrite) { toast('У вас доступ только для просмотра', 'err'); return; }
-    MEMBERS.forEach(m => memberNames[m] = $('#mn' + m).value.trim().replace(/\s+/g, ' '));
-    closeMembers();
-    await storeMembers();
-    renderMemberSeg(); refreshAll();
-    toast('Имена членов комиссии сохранены');
+
+  $('#copyTable').addEventListener('click', async () => {
+    const rows = summaryRows();
+    if (rows.length < 2) { toast('Нет результатов для копирования', 'err'); return; }
+    const text = rows.map(r => r.map(v => String(v ?? '').replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n');
+    try { await navigator.clipboard.writeText(text); toast('Таблица скопирована — вставьте её в Excel или в сообщение'); }
+    catch {
+      // запасной способ
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch {}
+      ta.remove();
+      toast(ok ? 'Таблица скопирована — вставьте её в Excel или в сообщение' : 'Не удалось скопировать', ok ? 'ok' : 'err');
+    }
   });
 
-  /* ================== Экспорт CSV ================== */
   $('#exportCsv').addEventListener('click', async () => {
     const students = allStudents().sort((a, b) => a.name.localeCompare(b.name, 'ru'));
     if (!students.length) { toast('Нет результатов для экспорта', 'err'); return; }
     const cell = v => { const s = String(v ?? ''); return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    const num = n => n == null ? '' : String(Math.round(n * 100) / 100).replace('.', ',');
-    const rows = [];
-    rows.push(['СВОДНАЯ ВЕДОМОСТЬ']);
-    const head = ['№', 'ФИО'];
-    MEMBERS.forEach(m => head.push(`${memberLabel(m)}: интерьер`, `${memberLabel(m)}: остановка`, `${memberLabel(m)}: средний`));
-    head.push('Итоговый балл (из 100)', 'Оценок выставлено', 'Статус');
-    rows.push(head);
-    students.forEach((s, i) => {
-      const r = [i + 1, s.name];
-      MEMBERS.forEach(m => { const x = s.members[m]; r.push(x.interior ? x.interior.t.total : '', x.bus ? x.bus.t.total : '', num(x.avg)); });
-      r.push(num(s.final), `${s.completeCount} из ${s.need}`, s.done ? 'Итог' : 'Предварительно');
-      rows.push(r);
-    });
-    rows.push([]);
-    rows.push(['ПОДРОБНО ПО КРИТЕРИЯМ']);
+    const rows = [['СВОДНАЯ ВЕДОМОСТЬ'], ...summaryRows(), [], ['ПОДРОБНО ПО КРИТЕРИЯМ']];
     const codes = criteriaOf('interior').map(c => c.code);
-    rows.push(['ФИО', 'Член комиссии', 'Задание', 'Дизайн-концепция (из 40)', 'Техническое исполнение (из 40)', 'Презентация и защита (из 10)', 'Проектный альбом (из 10)', 'Итого (из 100)', 'Статус', 'Комментарий', 'Дата', ...codes.map(c => 'Критерий ' + c)]);
-    students.forEach(s => MEMBERS.forEach(m => EXAM_KEYS.forEach(ex => {
-      const x = s.members[m][ex];
+    rows.push(['ФИО', 'Задание', 'Дизайн-концепция (из 40)', 'Техническое исполнение (из 40)', 'Презентация и защита (из 10)', 'Проектный альбом (из 10)', 'Итого (из 100)', 'Статус', 'Комментарий', 'Дата', ...codes.map(c => 'Критерий ' + c)]);
+    students.forEach(s => EXAM_KEYS.forEach(ex => {
+      const x = s[ex];
       if (!x) return;
-      const crit = criteriaOf(ex);
-      rows.push([s.name, memberLabel(m), EXAMS[ex].title, x.t.sections.concept.sum, x.t.sections.tech.sum, x.t.sections.present.sum, x.t.sections.album.sum,
+      rows.push([s.name, EXAMS[ex].title, x.t.sections.concept.sum, x.t.sections.tech.sum, x.t.sections.present.sum, x.t.sections.album.sum,
         x.t.total, x.t.complete ? 'Завершено' : `Заполнено ${x.t.filled} из ${x.t.count}`, x.ev.comment || '', fmtDate(x.ev.updatedAt),
-        ...crit.map(c => typeof x.ev.scores[c.id] === 'number' ? x.ev.scores[c.id] : '')]);
-    })));
-    const csv = '\uFEFF' + rows.map(r => r.map(cell).join(';')).join('\r\n');
+        ...criteriaOf(ex).map(c => typeof x.ev.scores[c.id] === 'number' ? x.ev.scores[c.id] : '')]);
+    }));
+    const csv = BOM + rows.map(r => r.map(cell).join(';')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const d = new Date();
     const filename = `Результаты_экзамена_Дизайн_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.csv`;
     if (IN_CLAUDE) {
       let dl = null;
       try { dl = await claude.use('downloads'); } catch {}
-      if (!dl) { toast('Скачивание недоступно в этом окне — откройте сайт в браузере на компьютере', 'err'); return; }
+      if (!dl) { toast('Скачивание здесь недоступно — нажмите «Копировать таблицу» и вставьте в Excel', 'err'); return; }
       try { await dl.save({ filename, data: blob }); toast(`Экспортировано студентов: ${students.length}`); }
-      catch (e) { if (e?.code !== 'declined') toast('Не удалось сохранить файл', 'err'); }
+      catch (e) { if (e?.code !== 'declined') toast('Не удалось сохранить файл — нажмите «Копировать таблицу»', 'err'); }
       return;
     }
     const a = document.createElement('a');
@@ -1641,19 +1483,16 @@
       if (evals.some(e => e.skey === viewingKey)) openStudent(viewingKey); else closeView();
     }
   }
-  window.addEventListener('storage', e => {
-    if (!db && (e.key === LS_EVALS || e.key === LS_MEMBERS)) { loadLocal(); renderMemberSeg(); refreshAll(); }
-  });
+  window.addEventListener('storage', e => { if (e.key === LS_EVALS) { loadLocal(); refreshAll(); } });
 
   /* ================== Старт ================== */
-  if (!IN_CLAUDE) {
-    loadLocal();
+  loadLocal();
+  {
     const r = state.editingId && evals.find(e => e.id === state.editingId);
-    if (r) baseline = JSON.stringify(snapshot(r)); else if (state.editingId) state.editingId = null;
+    if (r) baseline = JSON.stringify(snapshot(r)); else state.editingId = null;
   }
   fillForm();
   renderResults();
-  if (IN_CLAUDE) initCloud();
 })();
 </script>
 </body>
