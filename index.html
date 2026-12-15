@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Экзамен по специальности «Дизайн» — оценивание</title>
-<meta name="claude:search" content="Оценочный лист экзаменационной комиссии по специальности «Дизайн»: преподаватель вводит ФИО студента, выбирает задание (дизайн интерьера или автобусной остановки) и выставляет баллы по критериям, итог из 100 считается автоматически. Светлый минималистичный интерфейс с карточками критериев, кнопками плюс и минус, прогрессом и итоговой карточкой. Есть вкладка с таблицей результатов, редактированием, удалением и экспортом в CSV.">
+<meta name="claude:search" content="Оценочный лист экзаменационной комиссии по специальности «Дизайн»: преподаватель вводит ФИО студента, выбирает задание (дизайн интерьера или автобусной остановки) и выставляет баллы по критериям; три члена комиссии оценивают оба задания, итог из 100 — среднее их баллов. Светлый минималистичный интерфейс с карточками критериев, кнопками плюс и минус, прогрессом и итоговой карточкой. Общая сводная таблица комиссии с редактированием, удалением и экспортом в CSV.">
 <style>
   :root {
     --bg: #f5f6fa;
@@ -386,6 +386,51 @@
     body.printing .rc-top { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body.printing .card, body.printing .result-card { box-shadow: none; break-inside: avoid; }
   }
+
+  /* ---------- v2: commission ---------- */
+  .mode-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: #eef0f5; color: var(--ink-2); white-space: nowrap; }
+  .mode-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #a3a8b5; }
+  .mode-chip.ok { background: var(--ok-bg); color: #15803d; }
+  .mode-chip.ok::before { background: var(--ok); }
+  .mode-chip.warn { background: var(--warn-bg); color: #a35a00; }
+  .mode-chip.warn::before { background: var(--warn); }
+  .student-fields.three { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .95fr); }
+  .seg.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .seg.three button { padding: 0 6px; font-size: 13px; }
+  .seg.three button span.lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .link-btn { border: 0; background: none; padding: 0; color: var(--accent); font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+  .link-btn:hover { text-decoration: underline; }
+  .name-hint { display: none; margin-top: 8px; font-size: 13px; color: #8a4b00; background: var(--warn-bg); border: 1px solid #f5d9a8; border-radius: 10px; padding: 8px 10px; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .name-hint.show { display: flex; }
+  .formula { font-size: 13px; color: var(--ink-2); background: var(--accent-2); border: 1px solid #dcdffd; border-radius: 12px; padding: 10px 14px; margin-bottom: 18px; }
+  .formula b { color: var(--accent); }
+  .overview { margin-top: 18px; }
+  .overview h3 { margin: 0 0 2px; font-size: 16px; }
+  .matrix { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .matrix th { background: none; padding: 8px 10px; border-bottom: 1px solid var(--line); text-transform: none; letter-spacing: 0; font-size: 12px; }
+  .matrix td { padding: 8px 10px; font-size: 14px; }
+  .matrix td:not(:first-child), .matrix th:not(:first-child) { text-align: center; }
+  .matrix tfoot td { border-top: 2px solid var(--line); border-bottom: 0; font-weight: 700; padding-top: 12px; }
+  .matrix .fin { font-size: 26px; font-weight: 800; color: var(--accent); letter-spacing: -.02em; }
+  .matrix .avg { font-weight: 700; }
+  .mx { border: 1px solid var(--line-2); background: #fff; border-radius: 8px; min-width: 48px; height: 32px; font-weight: 700; font-size: 14px; }
+  .mx:hover { border-color: var(--accent); color: var(--accent); }
+  .mx.draft { background: var(--warn-bg); border-color: #f5d9a8; }
+  td.mcell b { font-size: 16px; display: block; }
+  td.mcell small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .final-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .final-head .big { text-align: center; background: var(--accent-2); border: 2px solid #d9dcff; border-radius: 18px; padding: 10px 18px; }
+  .final-head .big .n { font-size: 40px; font-weight: 800; color: var(--accent); letter-spacing: -.03em; line-height: 1; }
+  .final-head .big .t { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+  .eval-block h4 .btns { display: flex; gap: 6px; }
+  .members-form { display: grid; gap: 12px; margin-top: 14px; }
+  @media (max-width: 900px) { .student-fields.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .student-fields.three > :first-child { grid-column: 1 / -1; } }
+  @media (max-width: 720px) {
+    .student-fields.three { grid-template-columns: 1fr; }
+    .mode-chip { display: none; }
+    .matrix th, .matrix td { padding: 6px 4px; }
+  }
 </style>
 </head>
 <body class="on-eval">
@@ -403,6 +448,7 @@
         <div class="brand-sub">Оценочный лист комиссии</div>
       </div>
     </div>
+    <span class="mode-chip" id="modeChip">Сохраняется в этом браузере</span>
     <nav class="tabs" role="tablist">
       <button class="tab active" data-view="eval" role="tab">Оценивание</button>
       <button class="tab" data-view="results" role="tab"><span><span class="t-long">Результаты экзамена</span><span class="t-short">Результаты</span></span><span class="count zero" id="tabCount">0</span></button>
@@ -419,16 +465,16 @@
     </div>
 
     <div class="card pad student-card">
-      <div class="student-head">
-        <div>
-          <h1>Квалификационный экзамен по специальности «Дизайн»</h1>
-          <p class="lead">Введите ФИО студента, выберите задание и выставьте баллы по критериям. Итог считается автоматически.</p>
-        </div>
+      <div>
+        <h1>Квалификационный экзамен по специальности «Дизайн»</h1>
+        <p class="lead">Каждый член комиссии оценивает студента по двум заданиям. Итоговый балл считается автоматически.</p>
       </div>
-      <div class="student-fields">
+      <div class="student-fields three">
         <div>
           <label class="field-label" for="studentName">ФИО студента</label>
-          <input class="input" id="studentName" type="text" placeholder="Например: Иванова Анна Сергеевна" autocomplete="off">
+          <input class="input" id="studentName" type="text" list="studentList" placeholder="Например: Иванова Анна Сергеевна" autocomplete="off">
+          <datalist id="studentList"></datalist>
+          <div class="name-hint" id="nameHint"></div>
         </div>
         <div>
           <label class="field-label">Экзаменационное задание</label>
@@ -436,6 +482,13 @@
             <button type="button" data-exam="interior" class="active"><span class="num">1</span>Дизайн интерьера</button>
             <button type="button" data-exam="bus"><span class="num">2</span>Автобусная остановка</button>
           </div>
+        </div>
+        <div>
+          <div class="label-row">
+            <label class="field-label">Кто оценивает</label>
+            <button type="button" class="link-btn" data-action="members">Имена комиссии</button>
+          </div>
+          <div class="seg three" id="memberSeg"></div>
         </div>
       </div>
     </div>
@@ -445,7 +498,7 @@
         <div id="sections"></div>
 
         <div class="card pad comment-card">
-          <label class="field-label" for="comment">Комментарий комиссии <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">(необязательно)</span></label>
+          <label class="field-label" for="comment">Комментарий <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">(необязательно)</span></label>
           <textarea class="input" id="comment" placeholder="Замечания, сильные стороны работы, вопросы на защите…"></textarea>
         </div>
 
@@ -462,6 +515,7 @@
               Следующий студент
             </button>
           </div>
+          <div class="card pad overview" id="overview" style="display:none"></div>
         </div>
       </div>
 
@@ -480,6 +534,7 @@
               <div class="label">Студент</div>
               <div class="student" id="sumName">—</div>
               <div class="exam" id="sumExam"></div>
+              <div class="exam muted" id="sumMember"></div>
             </div>
           </div>
           <div class="progress">
@@ -503,9 +558,10 @@
     <div class="results-head">
       <div>
         <h1>Результаты экзамена</h1>
-        <p class="lead">Все оценённые студенты. Данные хранятся в этом браузере и не пропадут после закрытия страницы.</p>
+        <p class="lead" id="resultsLead">Сводная таблица оценок всей комиссии.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" data-action="members">Имена комиссии</button>
         <button class="btn" id="exportCsv">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
           Экспорт в Excel (CSV)
@@ -517,11 +573,16 @@
       </div>
     </div>
 
+    <div class="formula">
+      <b>Как считается итог.</b> Балл каждого члена комиссии — среднее из двух заданий: (интерьер + остановка) ÷ 2.
+      Итоговый балл студента — среднее из баллов всех трёх членов комиссии.
+    </div>
+
     <div class="stats">
-      <div class="card stat"><div class="k">Оценено</div><div class="v" id="stCount">0</div></div>
-      <div class="card stat"><div class="k">Средний балл</div><div class="v" id="stAvg">—</div></div>
-      <div class="card stat"><div class="k">Лучший результат</div><div class="v" id="stMax">—</div></div>
-      <div class="card stat"><div class="k">Не завершено</div><div class="v" id="stDraft">0</div></div>
+      <div class="card stat"><div class="k">Студентов</div><div class="v" id="stCount">0</div></div>
+      <div class="card stat"><div class="k">Средний итог</div><div class="v" id="stAvg">—</div></div>
+      <div class="card stat"><div class="k">Лучший итог</div><div class="v" id="stMax">—</div></div>
+      <div class="card stat"><div class="k">Оценены полностью</div><div class="v" id="stDone">0</div></div>
     </div>
 
     <div class="card" style="overflow:hidden">
@@ -530,16 +591,16 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input class="input" id="search" type="search" placeholder="Поиск по ФИО">
         </div>
-        <select class="input" id="filterExam">
-          <option value="all">Все задания</option>
-          <option value="interior">Дизайн интерьера</option>
-          <option value="bus">Дизайн автобусной остановки</option>
+        <select class="input" id="filterStatus">
+          <option value="all">Все студенты</option>
+          <option value="done">Оценены полностью</option>
+          <option value="partial">Оценены не полностью</option>
         </select>
         <select class="input" id="sortBy">
-          <option value="date">Сначала новые</option>
           <option value="name">По алфавиту</option>
-          <option value="score-desc">По баллу ↓</option>
-          <option value="score-asc">По баллу ↑</option>
+          <option value="date">Сначала новые</option>
+          <option value="score-desc">По итогу ↓</option>
+          <option value="score-asc">По итогу ↑</option>
         </select>
       </div>
       <div style="overflow-x:auto">
@@ -548,10 +609,11 @@
             <tr>
               <th class="hide-sm">№</th>
               <th>ФИО</th>
-              <th>Экзамен</th>
+              <th data-mh="1">Член 1</th>
+              <th data-mh="2">Член 2</th>
+              <th data-mh="3">Член 3</th>
               <th>Итог</th>
-              <th class="hide-sm">Статус</th>
-              <th class="hide-sm">Дата</th>
+              <th class="hide-sm">Оценок</th>
               <th style="text-align:right">Действия</th>
             </tr>
           </thead>
@@ -572,18 +634,37 @@
   <button class="btn primary" data-action="save">Сохранить</button>
 </div>
 
-<!-- View modal -->
+<!-- Student modal -->
 <div class="overlay" id="viewOverlay">
   <div class="modal" role="dialog" aria-modal="true">
     <div class="modal-head no-print">
-      <h2>Подробная оценка</h2>
+      <h2>Результат студента</h2>
       <button class="close-x" data-close>×</button>
     </div>
     <div class="modal-body" id="viewBody"></div>
     <div class="modal-foot no-print">
-      <button class="btn ghost-danger" id="vDelete">Удалить</button>
+      <button class="btn ghost-danger" id="vDelete">Удалить студента</button>
       <button class="btn" id="vPrint">Печать</button>
-      <button class="btn primary" id="vEdit">Редактировать</button>
+      <button class="btn primary" data-close>Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Members modal -->
+<div class="overlay" id="membersOverlay">
+  <div class="modal small" role="dialog" aria-modal="true">
+    <div class="modal-body">
+      <h3>Члены комиссии</h3>
+      <p>Имена видны в таблице результатов у всех. Можно оставить пустыми — тогда будет «Член комиссии 1, 2, 3».</p>
+      <div class="members-form">
+        <div><label class="field-label" for="mn1">Член комиссии 1</label><input class="input" id="mn1" maxlength="80" placeholder="ФИО"></div>
+        <div><label class="field-label" for="mn2">Член комиссии 2</label><input class="input" id="mn2" maxlength="80" placeholder="ФИО"></div>
+        <div><label class="field-label" for="mn3">Член комиссии 3</label><input class="input" id="mn3" maxlength="80" placeholder="ФИО"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="mCancel">Отмена</button>
+      <button class="btn primary" id="mSave">Сохранить</button>
     </div>
   </div>
 </div>
@@ -612,17 +693,18 @@
   const IN_CLAUDE = typeof window.claude?.use === 'function';
   if (IN_CLAUDE) document.getElementById('vPrint').style.display = 'none';
 
-  /* ================== Конфигурация экзаменов ================== */
+  /* ================== Конфигурация ================== */
+  const MEMBERS = [1, 2, 3];
+  const EXAM_KEYS = ['interior', 'bus'];
   const SECTION_META = [
-    { key: 'concept', title: 'Дизайн-концепция',        short: 'Дизайн-концепция',      color: 'var(--s1)', hex: '#4f46e5' },
-    { key: 'tech',    title: 'Техническое исполнение',  short: 'Техническое исполнение', color: 'var(--s2)', hex: '#0891b2' },
-    { key: 'present', title: 'Презентация и защита',    short: 'Презентация',           color: 'var(--s3)', hex: '#db2777' },
-    { key: 'album',   title: 'Проектный альбом',        short: 'Проектный альбом',      color: 'var(--s4)', hex: '#ca8a04' },
+    { key: 'concept', title: 'Дизайн-концепция',       color: 'var(--s1)' },
+    { key: 'tech',    title: 'Техническое исполнение', color: 'var(--s2)' },
+    { key: 'present', title: 'Презентация и защита',   color: 'var(--s3)' },
+    { key: 'album',   title: 'Проектный альбом',       color: 'var(--s4)' },
   ];
-
   const EXAMS = {
     interior: {
-      title: 'Дизайн интерьера',
+      title: 'Дизайн интерьера', short: 'Интерьер',
       sections: {
         concept: [
           ['Соответствие заданному стилю и направлению', 10],
@@ -650,7 +732,7 @@
       },
     },
     bus: {
-      title: 'Дизайн автобусной остановки',
+      title: 'Дизайн автобусной остановки', short: 'Остановка',
       sections: {
         concept: [
           ['Соответствие концепции тематике и назначению остановки', 10],
@@ -679,154 +761,46 @@
     },
   };
 
-  // Плоский список критериев экзамена: [{id, section, idx, name, max}]
   function criteriaOf(exam) {
     const list = [];
     SECTION_META.forEach((s, si) => {
       EXAMS[exam].sections[s.key].forEach(([name, max], i) => {
-        list.push({ id: `${s.key}_${i}`, section: s.key, sIndex: si, idx: i, code: `${si + 1}.${i + 1}`, name, max });
+        list.push({ id: `${s.key}_${i}`, section: s.key, code: `${si + 1}.${i + 1}`, name, max });
       });
     });
     return list;
   }
-  function sectionMax(exam, key) { return EXAMS[exam].sections[key].reduce((a, c) => a + c[1], 0); }
-
-  /* ================== Хранилище ================== */
-  const LS_RECORDS = 'designExam.records.v1';
-  const LS_DRAFT = 'designExam.draft.v1';
-
-  function loadRecords() {
-    try { const r = JSON.parse(localStorage.getItem(LS_RECORDS)); return Array.isArray(r) ? r : []; }
-    catch { return []; }
-  }
-  function saveRecords() {
-    try { localStorage.setItem(LS_RECORDS, JSON.stringify(records)); return true; }
-    catch (e) { if (!IN_CLAUDE) toast('Не удалось сохранить: хранилище браузера недоступно', 'err'); return false; }
-  }
-  // ---- Облачное хранение (когда сайт открыт по ссылке Claude) ----
-  const LS_SYNCED = 'designExam.synced.v1';
-  let remote = null;
-  const getSynced = () => { try { return new Set(JSON.parse(localStorage.getItem(LS_SYNCED)) || []); } catch { return new Set(); } };
-  const setSynced = set => { try { localStorage.setItem(LS_SYNCED, JSON.stringify([...set])); } catch {} };
-  async function pushRemote(rec) {
-    if (!remote) return;
-    try {
-      await remote.db.doc(remote.base + '/' + rec.id).set(JSON.parse(JSON.stringify(rec)));
-      const s = getSynced(); s.add(rec.id); setSynced(s);
-    } catch { toast('Сохранено в браузере, но не в облаке — проверьте интернет', 'err'); }
-  }
-  async function removeRemote(id) {
-    if (!remote) return;
-    try { await remote.db.doc(remote.base + '/' + id).delete(); const s = getSynced(); s.delete(id); setSynced(s); }
-    catch { toast('Не удалось удалить запись из облака', 'err'); }
-  }
-  async function initRemote() {
-    if (!IN_CLAUDE) return;
-    try {
-      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
-      if (!db || !user) return;
-      const uidv = await user.id();
-      if (!uidv) return;
-      const base = 'data/users/' + uidv;
-      const snap = await db.collection(base).get();
-      remote = { db, base };
-      const fromServer = !snap.metadata?.fromCache;
-      const byId = new Map(records.map(r => [r.id, r]));
-      const remoteIds = new Set();
-      snap.docs.forEach(d => {
-        const r = d.data();
-        if (!r || !r.id || !EXAMS[r.exam]) return;
-        remoteIds.add(r.id);
-        const loc = byId.get(r.id);
-        if (!loc || (r.updatedAt || 0) > (loc.updatedAt || 0)) byId.set(r.id, { ...r, scores: { ...(r.scores || {}) } });
-      });
-      const synced = getSynced();
-      if (fromServer) for (const id of [...byId.keys()]) if (!remoteIds.has(id) && synced.has(id)) byId.delete(id);
-      records = [...byId.values()];
-      try { localStorage.setItem(LS_RECORDS, JSON.stringify(records)); } catch {}
-      for (const r of records) {
-        const rd = snap.docs.find(d => d.data()?.id === r.id)?.data();
-        if (!rd || (rd.updatedAt || 0) < (r.updatedAt || 0)) await pushRemote(r);
-        else { synced.add(r.id); }
-      }
-      setSynced(new Set([...getSynced(), ...remoteIds]));
-      renderResults(); updateAll();
-    } catch {}
-  }
-
-  function saveDraft() {
-    try { localStorage.setItem(LS_DRAFT, JSON.stringify(state)); } catch {}
-  }
-
-  /* ================== Расчёты ================== */
-  function computeTotals(rec) {
-    const crit = criteriaOf(rec.exam);
-    const sections = {};
-    SECTION_META.forEach(s => sections[s.key] = { sum: 0, max: sectionMax(rec.exam, s.key), filled: 0, count: 0 });
-    let total = 0, filled = 0;
-    crit.forEach(c => {
-      const v = rec.scores[c.id];
-      const sec = sections[c.section];
-      sec.count++;
-      if (typeof v === 'number') { sec.sum += v; sec.filled++; total += v; filled++; }
-    });
-    return { sections, total, filled, count: crit.length, complete: filled === crit.length };
-  }
-
-  /* ================== Состояние ================== */
-  let records = loadRecords();
-  const emptyState = (exam = 'interior') => ({ editingId: null, name: '', exam, scores: {}, comment: '' });
-  let state = (() => {
-    try {
-      const d = JSON.parse(localStorage.getItem(LS_DRAFT));
-      if (d && EXAMS[d.exam] && typeof d.scores === 'object') {
-        if (d.editingId && !records.some(r => r.id === d.editingId)) d.editingId = null;
-        return { ...emptyState(), ...d };
-      }
-    } catch {}
-    return emptyState();
-  })();
-  let baseline = JSON.stringify(snapshot()); // для определения несохранённых изменений
-  if (state.editingId) {
-    const r = records.find(r => r.id === state.editingId);
-    if (r) baseline = JSON.stringify(snapshot(r));
-  } else if (!isBlank()) {
-    baseline = JSON.stringify(snapshot(emptyState(state.exam)));
-  }
-
-  function snapshot(s = state) {
-    return { name: (s.name || '').trim(), exam: s.exam, scores: Object.fromEntries(Object.entries(s.scores || {}).filter(([, v]) => typeof v === 'number').sort()), comment: (s.comment || '').trim() };
-  }
-  function isDirty() { return JSON.stringify(snapshot()) !== baseline; }
-  function isBlank() { return !state.name.trim() && !state.comment.trim() && !Object.values(state.scores).some(v => typeof v === 'number'); }
+  const sectionMax = (exam, key) => EXAMS[exam].sections[key].reduce((a, c) => a + c[1], 0);
 
   /* ================== Утилиты ================== */
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const fmtDate = ts => new Date(ts).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const fmt1 = n => n == null ? '—' : (Math.round(n * 10) / 10).toLocaleString('ru-RU');
   function plural(n, one, few, many) {
     const m10 = n % 10, m100 = n % 100;
     if (m10 === 1 && m100 !== 11) return one;
     if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
     return many;
   }
+  const normName = n => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase().replace(/ё/g, 'е');
+  function hash(s) { let h = 5381; for (const ch of s) h = (Math.imul(h, 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); }
+  const skeyOf = name => 's' + hash(normName(name));
+  const evalId = (skey, exam, m) => `${skey}_${exam}_m${m}`;
   function scoreColor(total) {
     if (total >= 85) return { bg: '#e9f8ef', fg: '#15803d' };
     if (total >= 70) return { bg: '#eef0ff', fg: '#3730a3' };
     if (total >= 50) return { bg: '#fff6e6', fg: '#a35a00' };
     return { bg: '#fdecec', fg: '#b91c1c' };
   }
-
   function toast(msg, type = 'ok') {
     const t = document.createElement('div');
     t.className = 'toast ' + type;
     t.textContent = msg;
     $('#toasts').appendChild(t);
-    setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2600);
+    setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2800);
   }
-
   const ICONS = {
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6"/></svg>',
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
@@ -834,6 +808,194 @@
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
     doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>',
   };
+
+  /* ================== Расчёты ================== */
+  function computeTotals(rec) {
+    const crit = criteriaOf(rec.exam);
+    const sections = {};
+    SECTION_META.forEach(s => sections[s.key] = { sum: 0, max: sectionMax(rec.exam, s.key) });
+    let total = 0, filled = 0;
+    crit.forEach(c => {
+      const v = rec.scores[c.id];
+      if (typeof v === 'number') { sections[c.section].sum += v; total += v; filled++; }
+    });
+    return { sections, total, filled, count: crit.length, complete: filled === crit.length };
+  }
+
+  // Сводка по одному студенту: баллы каждого члена комиссии и общий итог
+  function studentSummary(skey) {
+    const evs = evals.filter(e => e.skey === skey);
+    const members = {};
+    MEMBERS.forEach(m => members[m] = { interior: null, bus: null, avg: null });
+    evs.forEach(e => { if (members[e.member]) members[e.member][e.exam] = { ev: e, t: computeTotals(e) }; });
+    const avgs = [];
+    MEMBERS.forEach(m => {
+      const x = members[m];
+      if (x.interior && x.bus) { x.avg = (x.interior.t.total + x.bus.t.total) / 2; avgs.push(x.avg); }
+    });
+    const latest = evs.reduce((a, e) => (!a || e.updatedAt > a.updatedAt ? e : a), null);
+    const completeCount = evs.filter(e => computeTotals(e).complete).length;
+    const need = MEMBERS.length * EXAM_KEYS.length;
+    return {
+      skey, name: latest ? latest.name : '', evs, members,
+      final: avgs.length ? avgs.reduce((a, b) => a + b, 0) / avgs.length : null,
+      membersDone: avgs.length, count: evs.length, completeCount, need,
+      done: completeCount === need, updatedAt: latest ? latest.updatedAt : 0,
+    };
+  }
+  function allStudents() {
+    const keys = [...new Set(evals.map(e => e.skey))];
+    return keys.map(studentSummary);
+  }
+
+  /* ================== Хранилище ================== */
+  const LS_EVALS = 'designExam.evals.v2';
+  const LS_MEMBERS = 'designExam.members.v2';
+  const LS_DRAFT = 'designExam.draft.v2';
+  const LS_ME = 'designExam.me.v2';
+  const LS_OLD = 'designExam.records.v1';
+
+  let evals = [];
+  let memberNames = { 1: '', 2: '', 3: '' };
+  let db = null;           // общая база (если сайт открыт по ссылке Claude)
+  let ready = !IN_CLAUDE;  // можно ли сохранять
+  let canWrite = true;
+
+  const memberLabel = m => (memberNames[m] || '').trim() || `Член комиссии ${m}`;
+  const memberShort = m => (memberNames[m] || '').trim() || `Член ${m}`;
+
+  function validEval(e) {
+    return e && typeof e.id === 'string' && EXAMS[e.exam] && MEMBERS.includes(e.member) &&
+      typeof e.name === 'string' && e.name.trim() && e.scores && typeof e.scores === 'object';
+  }
+  function cleanEval(e) {
+    const scores = {};
+    criteriaOf(e.exam).forEach(c => {
+      const v = e.scores[c.id];
+      if (typeof v === 'number' && v >= 0 && v <= c.max) scores[c.id] = Math.round(v);
+    });
+    return {
+      id: e.id, skey: typeof e.skey === 'string' ? e.skey : skeyOf(e.name), name: e.name.slice(0, 200), exam: e.exam, member: e.member,
+      scores, comment: String(e.comment || '').slice(0, 5000), createdAt: +e.createdAt || Date.now(), updatedAt: +e.updatedAt || Date.now(),
+    };
+  }
+
+  function loadLocal() {
+    try {
+      const r = JSON.parse(localStorage.getItem(LS_EVALS));
+      if (Array.isArray(r)) evals = r.filter(validEval).map(cleanEval);
+      else {
+        // перенос результатов из прошлой версии сайта (записывались как член комиссии 1)
+        const old = JSON.parse(localStorage.getItem(LS_OLD));
+        if (Array.isArray(old)) {
+          const map = new Map();
+          old.filter(o => o && EXAMS[o.exam] && o.name && o.scores).forEach(o => {
+            const skey = skeyOf(o.name);
+            const id = evalId(skey, o.exam, 1);
+            const prev = map.get(id);
+            if (!prev || (o.updatedAt || 0) > prev.updatedAt) map.set(id, cleanEval({ ...o, id, skey, member: 1 }));
+          });
+          evals = [...map.values()];
+          saveLocal();
+        }
+      }
+    } catch {}
+    try {
+      const m = JSON.parse(localStorage.getItem(LS_MEMBERS));
+      if (m && typeof m === 'object') MEMBERS.forEach(i => memberNames[i] = String(m[i] || ''));
+    } catch {}
+  }
+  function saveLocal() {
+    try { localStorage.setItem(LS_EVALS, JSON.stringify(evals)); localStorage.setItem(LS_MEMBERS, JSON.stringify(memberNames)); return true; }
+    catch { toast('Не удалось сохранить: хранилище браузера недоступно', 'err'); return false; }
+  }
+
+  async function storePut(rec) {
+    const i = evals.findIndex(e => e.id === rec.id);
+    if (i >= 0) evals[i] = rec; else evals.push(rec);
+    if (db) {
+      try { await db.doc('evals/' + rec.id).set(rec); return true; }
+      catch (e) { toast(e?.code === 'invalid_argument' ? 'Нет прав на запись в общую таблицу' : 'Не удалось сохранить в общую таблицу — проверьте интернет', 'err'); return false; }
+    }
+    return saveLocal();
+  }
+  async function storeRemove(id) {
+    evals = evals.filter(e => e.id !== id);
+    if (db) {
+      try { await db.doc('evals/' + id).delete(); return true; }
+      catch { toast('Не удалось удалить из общей таблицы', 'err'); return false; }
+    }
+    return saveLocal();
+  }
+  async function storeMembers() {
+    if (db) {
+      try { await db.doc('config/members').set({ names: { ...memberNames } }); return true; }
+      catch { toast('Не удалось сохранить имена в общую таблицу', 'err'); return false; }
+    }
+    return saveLocal();
+  }
+
+  function setChip(text, kind = '') {
+    const c = $('#modeChip');
+    c.textContent = text;
+    c.className = 'mode-chip ' + kind;
+  }
+
+  async function initCloud() {
+    setChip('Подключение…');
+    let d = null;
+    try { d = await claude.use('db'); } catch {}
+    if (!d) {
+      loadLocal(); ready = true;
+      setChip('Сохраняется в этом браузере');
+      $('#resultsLead').textContent = 'Общая таблица недоступна (нужно войти в аккаунт Claude). Оценки сохраняются только в этом браузере.';
+      refreshAll();
+      return;
+    }
+    db = d; ready = true;
+    try {
+      const u = await claude.use('user');
+      const c = u ? await u.can('data.write') : null;
+      if (c === false) canWrite = false;
+    } catch {}
+    setChip(canWrite ? 'Загрузка общей таблицы…' : 'Только просмотр', canWrite ? '' : 'warn');
+    $('#resultsLead').textContent = 'Общая таблица комиссии: оценки всех членов комиссии появляются здесь сразу после сохранения.';
+    const timer = setTimeout(() => setChip('Нет связи с общей таблицей', 'warn'), 10000);
+    db.collection('evals').onSnapshot(snap => {
+      evals = snap.docs.map(x => x.data()).filter(validEval).map(cleanEval);
+      if (!snap.metadata.fromCache) {
+        clearTimeout(timer);
+        setChip(canWrite ? 'Общая таблица комиссии' : 'Только просмотр', canWrite ? 'ok' : 'warn');
+      }
+      refreshAll();
+    }, () => { clearTimeout(timer); setChip('Общая таблица недоступна', 'warn'); });
+    db.doc('config/members').onSnapshot(s => {
+      const n = s.exists ? s.data()?.names : null;
+      if (n && typeof n === 'object') {
+        MEMBERS.forEach(i => memberNames[i] = String(n[i] || '').slice(0, 80));
+        renderMemberSeg(); refreshAll();
+      }
+    }, () => {});
+  }
+
+  /* ================== Состояние формы ================== */
+  const savedMe = (() => { try { const v = +localStorage.getItem(LS_ME); return MEMBERS.includes(v) ? v : 1; } catch { return 1; } })();
+  const emptyState = (exam = 'interior', member = savedMe) => ({ editingId: null, name: '', exam, member, scores: {}, comment: '' });
+  let state = (() => {
+    try {
+      const d = JSON.parse(localStorage.getItem(LS_DRAFT));
+      if (d && EXAMS[d.exam] && typeof d.scores === 'object' && MEMBERS.includes(d.member)) return { ...emptyState(), ...d };
+    } catch {}
+    return emptyState();
+  })();
+  function snapshot(s = state) {
+    return { name: normName(s.name), exam: s.exam, member: s.member, scores: Object.fromEntries(Object.entries(s.scores || {}).filter(([, v]) => typeof v === 'number').sort()), comment: (s.comment || '').trim() };
+  }
+  let baseline = JSON.stringify(snapshot(emptyState(state.exam, state.member)));
+  if (state.editingId) baseline = '__restored__';
+  const isDirty = () => JSON.stringify(snapshot()) !== baseline;
+  const isBlank = () => !state.name.trim() && !state.comment.trim() && !Object.values(state.scores).some(v => typeof v === 'number');
+  function saveDraft() { try { localStorage.setItem(LS_DRAFT, JSON.stringify(state)); } catch {} }
 
   /* ================== Диалог подтверждения ================== */
   function confirmDialog({ title, text, ok = 'Подтвердить', danger = true }) {
@@ -862,32 +1024,28 @@
     });
   }
 
-  /* ================== Рендер формы оценивания ================== */
+  /* ================== Форма оценивания ================== */
   function buildSections() {
     const exam = state.exam;
-    const html = SECTION_META.map((s, si) => {
+    $('#sections').innerHTML = SECTION_META.map((s, si) => {
       const crits = EXAMS[exam].sections[s.key];
-      const smax = sectionMax(exam, s.key);
       return `
-      <div class="card section" data-section="${s.key}">
+      <div class="card section">
         <div class="section-head">
           <div class="section-badge" style="background:${s.color}">${si + 1}</div>
           <div class="section-title"><h2>${s.title}</h2><small>Раздел ${si + 1} · ${crits.length} ${plural(crits.length, 'критерий', 'критерия', 'критериев')}</small></div>
           <div class="section-score">
-            <div><span class="val" data-sec-val="${s.key}">0</span> <span class="max">/ ${smax}</span></div>
+            <div><span class="val" data-sec-val="${s.key}">0</span> <span class="max">/ ${sectionMax(exam, s.key)}</span></div>
             <div class="bar"><i data-sec-bar="${s.key}" style="background:${s.color}"></i></div>
           </div>
         </div>
-        ${crits.map(([name, max], i) => {
-          const id = `${s.key}_${i}`;
-          const quick = Array.from({ length: max + 1 }, (_, n) => `<button type="button" data-quick="${n}" tabindex="-1">${n}</button>`).join('');
-          return `
-          <div class="crit" data-id="${id}" data-max="${max}">
+        ${crits.map(([name, max], i) => `
+          <div class="crit" data-id="${s.key}_${i}" data-max="${max}">
             <div class="idx" data-code="${si + 1}.${i + 1}">${si + 1}.${i + 1}</div>
             <div>
               <div class="name">${esc(name)}</div>
               <div class="hint" data-hint>Максимум — ${max} ${plural(max, 'балл', 'балла', 'баллов')}</div>
-              <div class="quick">${quick}</div>
+              <div class="quick">${Array.from({ length: max + 1 }, (_, n) => `<button type="button" data-quick="${n}" tabindex="-1">${n}</button>`).join('')}</div>
             </div>
             <div class="ctrl">
               <div class="stepper">
@@ -899,15 +1057,9 @@
                 <button type="button" class="step" data-step="1" aria-label="Увеличить">+</button>
               </div>
             </div>
-          </div>`;
-        }).join('')}
+          </div>`).join('')}
       </div>`;
     }).join('');
-    $('#sections').innerHTML = html;
-    syncInputs();
-  }
-
-  function syncInputs() {
     $$('.crit').forEach(row => {
       const v = state.scores[row.dataset.id];
       $('[data-input]', row).value = typeof v === 'number' ? v : '';
@@ -921,9 +1073,8 @@
     const input = $('[data-input]', row);
     const hint = $('[data-hint]', row);
     let warn = '';
-    if (value === null || value === '' || Number.isNaN(value)) {
-      delete state.scores[id];
-    } else {
+    if (value === null || Number.isNaN(value)) delete state.scores[id];
+    else {
       let v = Math.round(value);
       if (v > max) { v = max; warn = `Нельзя больше ${max} — установлен максимум`; }
       if (v < 0) { v = 0; warn = 'Нельзя меньше 0'; }
@@ -942,52 +1093,6 @@
     saveDraft();
   }
 
-  function updateAll() {
-    const t = computeTotals(state);
-    // строки критериев
-    $$('.crit').forEach(row => {
-      const v = state.scores[row.dataset.id];
-      const has = typeof v === 'number';
-      row.classList.toggle('filled', has);
-      $('.idx', row).textContent = has ? '✓' : $('.idx', row).dataset.code;
-      const max = +row.dataset.max;
-      $('[data-step="-1"]', row).disabled = has && v <= 0;
-      $('[data-step="1"]', row).disabled = has && v >= max;
-      $$('[data-quick]', row).forEach(b => b.classList.toggle('on', has && +b.dataset.quick === v));
-    });
-    // разделы
-    SECTION_META.forEach(s => {
-      const sec = t.sections[s.key];
-      const el = $(`[data-sec-val="${s.key}"]`); if (el) el.textContent = sec.sum;
-      const bar = $(`[data-sec-bar="${s.key}"]`); if (bar) bar.style.width = (sec.sum / sec.max * 100) + '%';
-    });
-    // сводка
-    $('#sumTotal').textContent = t.total;
-    $('#ringArc').style.strokeDashoffset = 314.16 * (1 - t.total / 100);
-    $('#sumName').textContent = state.name.trim() || '—';
-    $('#sumExam').textContent = EXAMS[state.exam].title;
-    $('#sumProgress').textContent = `${t.filled} из ${t.count}`;
-    $('#sumBar i').style.width = (t.filled / t.count * 100) + '%';
-    $('#sumBar').classList.toggle('done', t.complete);
-    $('#sumSections').innerHTML = SECTION_META.map(s => {
-      const sec = t.sections[s.key];
-      return `<div class="sum-row"><span class="dot" style="background:${s.color}"></span><span>${s.title}</span><span class="v">${sec.sum} <span>/ ${sec.max}</span></span></div>`;
-    }).join('');
-    $('#mTotal').textContent = t.total;
-    $('#mProgress').textContent = `${t.filled} из ${t.count} ${plural(t.count, 'критерия', 'критериев', 'критериев')}`;
-    // итоговая карточка
-    const left = t.count - t.filled;
-    $('#finalWrap').classList.toggle('incomplete', !t.complete);
-    $('#finalNote').innerHTML = t.complete
-      ? '<span class="pill done">✓ Оценивание завершено</span> Проверьте данные и сохраните результат.'
-      : `<span class="pill draft">Предварительно</span> Осталось заполнить ${left} ${plural(left, 'критерий', 'критерия', 'критериев')}.`;
-    $('#finalCard').innerHTML = resultCardHTML({ ...state, updatedAt: null }, t);
-    // баннер редактирования
-    const editing = state.editingId && records.find(r => r.id === state.editingId);
-    $('#editBanner').classList.toggle('show', !!editing);
-    if (editing) $('#editName').textContent = editing.name;
-  }
-
   function resultCardHTML(rec, t = computeTotals(rec)) {
     const name = (rec.name || '').trim() || 'ФИО не указано';
     const status = t.complete ? '✓ Оценивание завершено' : `Заполнено ${t.filled} из ${t.count}`;
@@ -996,7 +1101,7 @@
       <div class="rc-top">
         <span class="rc-status">${status}</span>
         <div class="rc-name">${esc(name)}</div>
-        <div class="rc-exam">Экзамен: «${EXAMS[rec.exam].title}»</div>
+        <div class="rc-exam">«${EXAMS[rec.exam].title}» · оценивает: ${esc(memberLabel(rec.member))}</div>
       </div>
       <div class="rc-body">
         <div class="rc-list">
@@ -1007,35 +1112,119 @@
         </div>
         <div class="rc-total"><div class="n">${t.total}</div><div class="t">из 100 баллов</div></div>
       </div>
-      ${rec.updatedAt ? `<div class="rc-foot"><span>Квалификационный экзамен «Дизайн»</span><span>Сохранено: ${fmtDate(rec.updatedAt)}</span></div>` : ''}
     </div>`;
   }
 
-  /* ================== События формы ================== */
-  const sectionsEl = $('#sections');
+  function matrixHTML(sum) {
+    const cell = x => x
+      ? `<button class="mx${x.t.complete ? '' : ' draft'}" data-edit-eval="${esc(x.ev.id)}" title="${x.t.complete ? 'Открыть для редактирования' : 'Оценка не завершена — открыть'}">${x.t.total}</button>`
+      : '<span class="muted">—</span>';
+    return `
+      <table class="matrix">
+        <thead><tr><th>Член комиссии</th><th>Интерьер</th><th>Остановка</th><th>Средний</th></tr></thead>
+        <tbody>${MEMBERS.map(m => {
+          const x = sum.members[m];
+          return `<tr><td>${esc(memberLabel(m))}</td><td>${cell(x.interior)}</td><td>${cell(x.bus)}</td><td class="avg">${fmt1(x.avg)}</td></tr>`;
+        }).join('')}</tbody>
+        <tfoot><tr><td colspan="3">Итоговый балл студента${sum.done ? '' : ' <span class="pill draft" style="margin-left:6px">предварительно</span>'}</td><td class="fin">${fmt1(sum.final)}</td></tr></tfoot>
+      </table>`;
+  }
 
+  function updateAll() {
+    const t = computeTotals(state);
+    $$('.crit').forEach(row => {
+      const v = state.scores[row.dataset.id];
+      const has = typeof v === 'number';
+      row.classList.toggle('filled', has);
+      const idx = $('.idx', row);
+      idx.textContent = has ? '✓' : idx.dataset.code;
+      const max = +row.dataset.max;
+      $('[data-step="-1"]', row).disabled = has && v <= 0;
+      $('[data-step="1"]', row).disabled = has && v >= max;
+      $$('[data-quick]', row).forEach(b => b.classList.toggle('on', has && +b.dataset.quick === v));
+    });
+    SECTION_META.forEach(s => {
+      const sec = t.sections[s.key];
+      const el = $(`[data-sec-val="${s.key}"]`); if (el) el.textContent = sec.sum;
+      const bar = $(`[data-sec-bar="${s.key}"]`); if (bar) bar.style.width = (sec.sum / sec.max * 100) + '%';
+    });
+    $('#sumTotal').textContent = t.total;
+    $('#ringArc').style.strokeDashoffset = 314.16 * (1 - t.total / 100);
+    $('#sumName').textContent = state.name.trim() || '—';
+    $('#sumExam').textContent = EXAMS[state.exam].title;
+    $('#sumMember').textContent = 'Оценивает: ' + memberLabel(state.member);
+    $('#sumProgress').textContent = `${t.filled} из ${t.count}`;
+    $('#sumBar i').style.width = (t.filled / t.count * 100) + '%';
+    $('#sumBar').classList.toggle('done', t.complete);
+    $('#sumSections').innerHTML = SECTION_META.map(s => {
+      const sec = t.sections[s.key];
+      return `<div class="sum-row"><span class="dot" style="background:${s.color}"></span><span>${s.title}</span><span class="v">${sec.sum} <span>/ ${sec.max}</span></span></div>`;
+    }).join('');
+    $('#mTotal').textContent = t.total;
+    $('#mProgress').textContent = `${t.filled} из ${t.count} критериев`;
+
+    const left = t.count - t.filled;
+    $('#finalWrap').classList.toggle('incomplete', !t.complete);
+    $('#finalNote').innerHTML = t.complete
+      ? '<span class="pill done">✓ Оценивание завершено</span> Проверьте данные и сохраните результат.'
+      : `<span class="pill draft">Предварительно</span> Осталось заполнить ${left} ${plural(left, 'критерий', 'критерия', 'критериев')}.`;
+    $('#finalCard').innerHTML = resultCardHTML(state, t);
+
+    // сводка по студенту из сохранённых оценок
+    const ov = $('#overview');
+    const name = state.name.trim();
+    const skey = name ? skeyOf(name) : null;
+    if (skey && evals.some(e => e.skey === skey)) {
+      const sum = studentSummary(skey);
+      ov.style.display = '';
+      ov.innerHTML = `<h3>Сводка по студенту: ${esc(sum.name)}</h3><p class="lead">По сохранённым оценкам всей комиссии. Нажмите на балл, чтобы открыть оценку.</p>${matrixHTML(sum)}`;
+    } else { ov.style.display = 'none'; ov.innerHTML = ''; }
+
+    // подсказка: эта оценка уже есть
+    const hint = $('#nameHint');
+    const id = skey ? evalId(skey, state.exam, state.member) : null;
+    const existing = id && evals.find(e => e.id === id);
+    if (existing && state.editingId !== id) {
+      hint.innerHTML = `<span>${esc(memberLabel(state.member))} уже оценил(а) этого студента по заданию «${EXAMS[state.exam].short}»: <b>${computeTotals(existing).total}</b> баллов.</span><button class="btn sm" data-edit-eval="${esc(id)}">Открыть эту оценку</button>`;
+      hint.classList.add('show');
+    } else hint.classList.remove('show');
+
+    const editing = state.editingId && evals.find(r => r.id === state.editingId);
+    $('#editBanner').classList.toggle('show', !!editing);
+    if (editing) $('#editName').textContent = `${editing.name} · ${EXAMS[editing.exam].short} · ${memberLabel(editing.member)}`;
+  }
+
+  function renderExamSeg() { $$('#examSeg [data-exam]').forEach(b => b.classList.toggle('active', b.dataset.exam === state.exam)); }
+  function renderMemberSeg() {
+    $('#memberSeg').innerHTML = MEMBERS.map(m =>
+      `<button type="button" data-member="${m}" class="${state.member === m ? 'active' : ''}" title="${esc(memberLabel(m))}"><span class="num">${m}</span><span class="lbl">${esc((memberNames[m] || '').trim() || 'Член ' + m)}</span></button>`).join('');
+  }
+  function fillForm() {
+    $('#studentName').value = state.name;
+    $('#studentName').classList.remove('invalid');
+    $('#comment').value = state.comment;
+    renderExamSeg(); renderMemberSeg();
+    buildSections();
+  }
+
+  const sectionsEl = $('#sections');
   sectionsEl.addEventListener('input', e => {
     const input = e.target.closest('[data-input]');
     if (!input) return;
-    const id = input.closest('.crit').dataset.id;
     const digits = input.value.replace(/[^\d]/g, '');
     if (input.value !== digits) input.value = digits;
-    setScore(id, digits === '' ? null : parseInt(digits, 10), { fromInput: true });
+    setScore(input.closest('.crit').dataset.id, digits === '' ? null : parseInt(digits, 10), { fromInput: true });
   });
-
   sectionsEl.addEventListener('click', e => {
     const step = e.target.closest('[data-step]');
     const quick = e.target.closest('[data-quick]');
     if (!step && !quick) return;
-    const row = e.target.closest('.crit');
-    const id = row.dataset.id;
+    const id = e.target.closest('.crit').dataset.id;
     if (quick) { setScore(id, +quick.dataset.quick); return; }
     const d = +step.dataset.step;
     const cur = state.scores[id];
-    if (typeof cur !== 'number') setScore(id, d > 0 ? 1 : 0);
-    else setScore(id, cur + d);
+    setScore(id, typeof cur !== 'number' ? (d > 0 ? 1 : 0) : cur + d);
   });
-
   sectionsEl.addEventListener('keydown', e => {
     const input = e.target.closest('[data-input]');
     if (!input) return;
@@ -1050,62 +1239,50 @@
       const all = $$('[data-input]');
       const i = all.indexOf(input);
       const next = all.slice(i + 1).find(x => x.value === '') || all[i + 1];
-      if (next) { next.focus(); next.select(); next.closest('.crit').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      if (next) { next.focus(); next.closest('.crit').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       else $('#comment').focus();
     }
   });
   sectionsEl.addEventListener('focusin', e => { if (e.target.matches('[data-input]')) e.target.select(); });
 
-  $('#studentName').addEventListener('input', e => {
-    state.name = e.target.value;
-    e.target.classList.remove('invalid');
-    updateAll(); saveDraft();
-  });
+  $('#studentName').addEventListener('input', e => { state.name = e.target.value; e.target.classList.remove('invalid'); updateAll(); saveDraft(); });
   $('#studentName').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); const f = $$('[data-input]').find(x => x.value === ''); (f || $$('[data-input]')[0]).focus(); }
+    if (e.key === 'Enter') { e.preventDefault(); ($$('[data-input]').find(x => x.value === '') || $$('[data-input]')[0]).focus(); }
   });
   $('#comment').addEventListener('input', e => { state.comment = e.target.value; saveDraft(); });
 
   $('#examSeg').addEventListener('click', async e => {
     const b = e.target.closest('[data-exam]');
     if (!b || b.dataset.exam === state.exam) return;
-    const hasScores = Object.values(state.scores).some(v => typeof v === 'number');
-    if (hasScores) {
+    if (Object.values(state.scores).some(v => typeof v === 'number')) {
       const ok = await confirmDialog({
         title: 'Сменить задание?',
-        text: 'Критерии для заданий разные, поэтому уже выставленные баллы будут сброшены. ФИО и комментарий сохранятся.',
+        text: 'Критерии для заданий разные, поэтому выставленные баллы будут сброшены. Если их нужно сохранить, сначала нажмите «Сохранить результат».',
         ok: 'Сменить и сбросить баллы', danger: false,
       });
       if (!ok) return;
     }
     state.exam = b.dataset.exam;
     state.scores = {};
-    renderExamSeg();
-    buildSections();
-    saveDraft();
+    renderExamSeg(); buildSections(); saveDraft();
   });
-
-  function renderExamSeg() {
-    $$('#examSeg [data-exam]').forEach(b => b.classList.toggle('active', b.dataset.exam === state.exam));
-  }
-
-  function fillForm() {
-    $('#studentName').value = state.name;
-    $('#studentName').classList.remove('invalid');
-    $('#comment').value = state.comment;
-    renderExamSeg();
-    buildSections();
-  }
+  $('#memberSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-member]');
+    if (!b) return;
+    state.member = +b.dataset.member;
+    try { localStorage.setItem(LS_ME, String(state.member)); } catch {}
+    renderMemberSeg(); updateAll(); saveDraft();
+  });
 
   /* ================== Сохранение ================== */
   async function saveResult() {
+    if (!ready) { toast('Подождите, идёт подключение к общей таблице', 'err'); return; }
+    if (!canWrite) { toast('У вас доступ только для просмотра', 'err'); return; }
     const name = state.name.trim().replace(/\s+/g, ' ');
     if (!name) {
       showView('eval');
       const n = $('#studentName');
-      n.classList.add('invalid');
-      n.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      n.focus();
+      n.classList.add('invalid'); n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.focus();
       toast('Введите ФИО студента', 'err');
       return;
     }
@@ -1114,57 +1291,55 @@
       const left = t.count - t.filled;
       const ok = await confirmDialog({
         title: 'Оценивание не завершено',
-        text: `Не заполнено ${left} ${plural(left, 'критерий', 'критерия', 'критериев')}. Сохранить результат как незавершённый? Его можно будет дооценить позже через вкладку «Результаты экзамена».`,
+        text: `Не заполнено ${left} ${plural(left, 'критерий', 'критерия', 'критериев')}. Сохранить как незавершённую оценку? Её можно будет дооценить позже.`,
         ok: 'Сохранить как есть', danger: false,
       });
       if (!ok) return;
     }
-    if (!state.editingId) {
-      const dup = records.find(r => r.name.toLowerCase() === name.toLowerCase() && r.exam === state.exam);
-      if (dup) {
-        const ok = await confirmDialog({
-          title: 'Такой студент уже есть',
-          text: `Для «${esc(dup.name)}» уже сохранена оценка по заданию «${EXAMS[dup.exam].title}» (${computeTotals(dup).total} баллов). Сохранить ещё одну запись?`,
-          ok: 'Сохранить ещё одну', danger: false,
-        });
-        if (!ok) return;
-      }
+    const skey = skeyOf(name);
+    const id = evalId(skey, state.exam, state.member);
+    const existing = evals.find(e => e.id === id);
+    if (existing && state.editingId !== id) {
+      const ok = await confirmDialog({
+        title: 'Оценка уже есть',
+        text: `${esc(memberLabel(state.member))} уже оценил(а) студента <b>${esc(existing.name)}</b> по заданию «${EXAMS[state.exam].title}» на ${computeTotals(existing).total} баллов. Заменить её новой?`,
+        ok: 'Заменить', danger: true,
+      });
+      if (!ok) return;
     }
     const now = Date.now();
-    const scores = Object.fromEntries(Object.entries(state.scores).filter(([, v]) => typeof v === 'number'));
-    let rec;
-    if (state.editingId && records.some(r => r.id === state.editingId)) {
-      rec = records.find(r => r.id === state.editingId);
-      Object.assign(rec, { name, exam: state.exam, scores, comment: state.comment.trim(), updatedAt: now });
-    } else {
-      rec = { id: uid(), name, exam: state.exam, scores, comment: state.comment.trim(), createdAt: now, updatedAt: now };
-      records.push(rec);
-    }
-    saveRecords();
-    pushRemote(rec);
-    state.editingId = rec.id;
+    const old = state.editingId && evals.find(e => e.id === state.editingId);
+    const rec = {
+      id, skey, name, exam: state.exam, member: state.member,
+      scores: Object.fromEntries(Object.entries(state.scores).filter(([, v]) => typeof v === 'number')),
+      comment: state.comment.trim(),
+      createdAt: (existing && existing.createdAt) || (old && old.createdAt) || now, updatedAt: now,
+    };
+    const okPut = await storePut(rec);
+    if (!okPut) { refreshAll(); return; }
+    if (old && old.id !== id) await storeRemove(old.id); // ФИО, задание или член комиссии изменились при редактировании
+    state.editingId = id;
     state.name = name;
     $('#studentName').value = name;
     baseline = JSON.stringify(snapshot());
     saveDraft();
-    updateAll();
-    renderResults();
-    toast(`Результат сохранён: ${name} — ${computeTotals(rec).total} из 100`);
+    refreshAll();
+    const sum = studentSummary(skey);
+    toast(`Сохранено: ${name} — ${t.total} из 100` + (sum.final != null ? ` · итог студента ${fmt1(sum.final)}` : ''));
   }
 
   async function newStudent({ force = false } = {}) {
     if (!force && isDirty() && !isBlank()) {
       const ok = await confirmDialog({
         title: 'Есть несохранённые изменения',
-        text: 'Текущая оценка не сохранена. Начать оценивание следующего студента без сохранения?',
+        text: 'Текущая оценка не сохранена. Продолжить без сохранения?',
         ok: 'Не сохранять и продолжить',
       });
       if (!ok) return false;
     }
-    state = emptyState(state.exam);
+    state = emptyState(state.exam, state.member);
     baseline = JSON.stringify(snapshot());
-    fillForm();
-    saveDraft();
+    fillForm(); saveDraft();
     showView('eval');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setTimeout(() => $('#studentName').focus(), 250);
@@ -1173,24 +1348,24 @@
 
   async function resetScores() {
     if (!Object.values(state.scores).some(v => typeof v === 'number')) { toast('Баллы ещё не выставлены', 'err'); return; }
-    const ok = await confirmDialog({ title: 'Очистить все баллы?', text: 'Все выставленные баллы текущего студента будут удалены. ФИО и комментарий останутся.', ok: 'Очистить' });
+    const ok = await confirmDialog({ title: 'Очистить все баллы?', text: 'Все выставленные баллы будут удалены из формы. ФИО и комментарий останутся.', ok: 'Очистить' });
     if (!ok) return;
     state.scores = {};
-    syncInputs(); saveDraft();
+    buildSections(); saveDraft();
   }
 
-  async function editRecord(id) {
-    const r = records.find(r => r.id === id);
+  async function editEval(id) {
+    const r = evals.find(e => e.id === id);
     if (!r) return;
     if (state.editingId !== id && isDirty() && !isBlank()) {
       const ok = await confirmDialog({
         title: 'Есть несохранённые изменения',
-        text: 'Текущая оценка не сохранена. Открыть другую запись для редактирования без сохранения?',
+        text: 'Текущая оценка не сохранена. Открыть другую оценку без сохранения?',
         ok: 'Открыть без сохранения',
       });
       if (!ok) return;
     }
-    state = { editingId: r.id, name: r.name, exam: r.exam, scores: { ...r.scores }, comment: r.comment || '' };
+    state = { editingId: r.id, name: r.name, exam: r.exam, member: r.member, scores: { ...r.scores }, comment: r.comment || '' };
     baseline = JSON.stringify(snapshot());
     fillForm(); saveDraft();
     closeView();
@@ -1198,52 +1373,69 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  async function deleteRecord(id) {
-    const r = records.find(r => r.id === id);
+  async function deleteEval(id) {
+    const r = evals.find(e => e.id === id);
     if (!r) return false;
+    if (!canWrite) { toast('У вас доступ только для просмотра', 'err'); return false; }
     const ok = await confirmDialog({
-      title: 'Удалить запись?',
-      text: `Оценка студента <b>${esc(r.name)}</b> (${EXAMS[r.exam].title}, ${computeTotals(r).total} баллов) будет удалена без возможности восстановления.`,
+      title: 'Удалить оценку?',
+      text: `Оценка члена комиссии «${esc(memberLabel(r.member))}» для <b>${esc(r.name)}</b> по заданию «${EXAMS[r.exam].title}» (${computeTotals(r).total} баллов) будет удалена.`,
       ok: 'Удалить',
     });
     if (!ok) return false;
-    records = records.filter(x => x.id !== id);
-    saveRecords();
-    removeRemote(id);
-    if (state.editingId === id) { state.editingId = null; baseline = JSON.stringify(snapshot(emptyState(state.exam))); saveDraft(); updateAll(); }
-    renderResults();
-    toast('Запись удалена');
+    await storeRemove(id);
+    if (state.editingId === id) { state.editingId = null; baseline = JSON.stringify(snapshot(emptyState(state.exam, state.member))); saveDraft(); }
+    refreshAll();
+    toast('Оценка удалена');
+    return true;
+  }
+
+  async function deleteStudent(skey) {
+    const sum = studentSummary(skey);
+    if (!sum.count) return false;
+    if (!canWrite) { toast('У вас доступ только для просмотра', 'err'); return false; }
+    const ok = await confirmDialog({
+      title: 'Удалить студента?',
+      text: `Все оценки студента <b>${esc(sum.name)}</b> (${sum.count} ${plural(sum.count, 'оценка', 'оценки', 'оценок')} от членов комиссии) будут удалены без возможности восстановления.`,
+      ok: 'Удалить',
+    });
+    if (!ok) return false;
+    for (const e of sum.evs) await storeRemove(e.id);
+    if (state.editingId && !evals.some(e => e.id === state.editingId)) { state.editingId = null; saveDraft(); }
+    refreshAll();
+    toast('Студент удалён');
     return true;
   }
 
   $('#cancelEdit').addEventListener('click', async () => {
     if (isDirty()) {
-      const ok = await confirmDialog({ title: 'Отменить редактирование?', text: 'Изменения в этой записи не будут сохранены.', ok: 'Отменить изменения' });
+      const ok = await confirmDialog({ title: 'Отменить редактирование?', text: 'Изменения в этой оценке не будут сохранены.', ok: 'Отменить изменения' });
       if (!ok) return;
     }
     newStudent({ force: true });
   });
 
   document.addEventListener('click', e => {
+    const ed = e.target.closest('[data-edit-eval]');
+    if (ed) { editEval(ed.dataset.editEval); return; }
+    const del = e.target.closest('[data-del-eval]');
+    if (del) { deleteEval(del.dataset.delEval).then(ok => { if (ok && viewingKey) { if (evals.some(x => x.skey === viewingKey)) openStudent(viewingKey); else closeView(); } }); return; }
     const a = e.target.closest('[data-action]');
     if (!a) return;
     const act = a.dataset.action;
     if (act === 'save') saveResult();
-    else if (act === 'new' || act === 'new-from-results') {
-      if (act === 'new-from-results' && isBlank() && !state.editingId) { showView('eval'); setTimeout(() => $('#studentName').focus(), 100); return; }
-      newStudent();
+    else if (act === 'new') newStudent();
+    else if (act === 'new-from-results') {
+      if (isBlank() && !state.editingId) { showView('eval'); setTimeout(() => $('#studentName').focus(), 100); }
+      else newStudent();
     }
     else if (act === 'reset') resetScores();
+    else if (act === 'members') openMembers();
   });
 
-  // Ctrl/Cmd+S — сохранить
   document.addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' || (e.ctrlKey || e.metaKey) && e.code === 'KeyS') {
-      e.preventDefault();
-      if (currentView === 'eval') saveResult();
-    }
+    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS') { e.preventDefault(); if (currentView === 'eval') saveResult(); }
   });
-
   window.addEventListener('beforeunload', () => saveDraft());
 
   /* ================== Вкладки ================== */
@@ -1258,139 +1450,178 @@
   $$('.tab').forEach(t => t.addEventListener('click', () => { showView(t.dataset.view); window.scrollTo({ top: 0 }); }));
 
   /* ================== Таблица результатов ================== */
-  function filteredRecords() {
-    const q = $('#search').value.trim().toLowerCase();
-    const f = $('#filterExam').value;
+  function filteredStudents() {
+    const q = normName($('#search').value);
+    const f = $('#filterStatus').value;
     const sort = $('#sortBy').value;
-    let list = records.map(r => ({ r, t: computeTotals(r) }))
-      .filter(({ r }) => (f === 'all' || r.exam === f) && (!q || r.name.toLowerCase().includes(q)));
+    const list = allStudents().filter(s => (!q || normName(s.name).includes(q)) && (f === 'all' || (f === 'done' ? s.done : !s.done)));
+    const byName = (a, b) => a.name.localeCompare(b.name, 'ru');
+    const fin = s => s.final == null ? -1 : s.final;
     const cmp = {
-      'date': (a, b) => b.r.updatedAt - a.r.updatedAt,
-      'name': (a, b) => a.r.name.localeCompare(b.r.name, 'ru'),
-      'score-desc': (a, b) => b.t.total - a.t.total || a.r.name.localeCompare(b.r.name, 'ru'),
-      'score-asc': (a, b) => a.t.total - b.t.total || a.r.name.localeCompare(b.r.name, 'ru'),
+      'name': byName,
+      'date': (a, b) => b.updatedAt - a.updatedAt,
+      'score-desc': (a, b) => fin(b) - fin(a) || byName(a, b),
+      'score-asc': (a, b) => fin(a) - fin(b) || byName(a, b),
     }[sort];
     return list.sort(cmp);
   }
 
   function renderResults() {
+    const students = allStudents();
     const c = $('#tabCount');
-    c.textContent = records.length;
-    c.classList.toggle('zero', records.length === 0);
+    c.textContent = students.length;
+    c.classList.toggle('zero', students.length === 0);
+    MEMBERS.forEach(m => { $(`[data-mh="${m}"]`).textContent = memberShort(m); });
 
-    const all = records.map(computeTotals);
-    const complete = all.filter(t => t.complete);
-    $('#stCount').textContent = records.length;
-    $('#stAvg').innerHTML = complete.length ? `${(complete.reduce((a, t) => a + t.total, 0) / complete.length).toFixed(1).replace('.', ',')} <small>/ 100</small>` : '—';
-    $('#stMax').innerHTML = complete.length ? `${Math.max(...complete.map(t => t.total))} <small>/ 100</small>` : '—';
-    $('#stDraft').textContent = all.length - complete.length;
+    const finals = students.filter(s => s.final != null).map(s => s.final);
+    $('#stCount').textContent = students.length;
+    $('#stAvg').innerHTML = finals.length ? `${fmt1(finals.reduce((a, b) => a + b, 0) / finals.length)} <small>/ 100</small>` : '—';
+    $('#stMax').innerHTML = finals.length ? `${fmt1(Math.max(...finals))} <small>/ 100</small>` : '—';
+    $('#stDone').innerHTML = `${students.filter(s => s.done).length} <small>из ${students.length}</small>`;
 
-    const list = filteredRecords();
-    $('#tbody').innerHTML = list.map(({ r, t }, i) => {
-      const c = scoreColor(t.total);
-      return `<tr data-id="${r.id}">
+    const list = filteredStudents();
+    $('#tbody').innerHTML = list.map((s, i) => {
+      const col = s.final != null ? scoreColor(s.final) : { bg: '#eef0f5', fg: '#8a909e' };
+      return `<tr data-skey="${esc(s.skey)}">
         <td class="hide-sm muted">${i + 1}</td>
-        <td class="name-cell" data-open>${esc(r.name)}${state.editingId === r.id ? ' <span class="pill draft" style="margin-left:4px">редактируется</span>' : ''}</td>
-        <td><span class="pill ${r.exam}">${r.exam === 'interior' ? 'Интерьер' : 'Остановка'}</span></td>
-        <td><span class="score-pill" style="background:${c.bg};color:${c.fg}">${t.total}</span> <span class="muted" style="font-size:12px">/ 100</span></td>
-        <td class="hide-sm">${t.complete ? '<span class="pill done">Завершено</span>' : `<span class="pill draft">${t.filled} из ${t.count}</span>`}</td>
-        <td class="hide-sm muted nowrap">${fmtDate(r.updatedAt)}</td>
+        <td class="name-cell" data-open>${esc(s.name)}</td>
+        ${MEMBERS.map(m => {
+          const x = s.members[m];
+          return `<td class="mcell"><b${x.avg == null ? ' class="muted"' : ''}>${fmt1(x.avg)}</b><small>И ${x.interior ? x.interior.t.total : '—'} · О ${x.bus ? x.bus.t.total : '—'}</small></td>`;
+        }).join('')}
+        <td><span class="score-pill" style="background:${col.bg};color:${col.fg}">${fmt1(s.final)}</span>${s.done ? '' : '<div class="muted" style="font-size:11px;margin-top:2px">предварительно</div>'}</td>
+        <td class="hide-sm">${s.done ? '<span class="pill done">6 из 6</span>' : `<span class="pill draft">${s.completeCount} из ${s.need}</span>`}</td>
         <td><div class="row-actions">
           <button class="icon-btn" data-open title="Открыть">${ICONS.eye}</button>
-          <button class="icon-btn" data-edit title="Редактировать">${ICONS.edit}</button>
-          <button class="icon-btn del" data-del title="Удалить">${ICONS.trash}</button>
+          <button class="icon-btn del" data-del title="Удалить студента">${ICONS.trash}</button>
         </div></td>
       </tr>`;
     }).join('');
 
     const empty = $('#emptyState');
-    if (!records.length) {
+    if (!students.length) {
       empty.innerHTML = `<div class="empty"><div class="ico">${ICONS.doc}</div><h3>Пока нет сохранённых результатов</h3><p>Оцените первого студента и нажмите «Сохранить результат».</p><button class="btn primary" data-action="new-from-results" style="margin-top:8px">Начать оценивание</button></div>`;
     } else if (!list.length) {
-      empty.innerHTML = `<div class="empty"><h3>Ничего не найдено</h3><p>Измените запрос или фильтр.</p></div>`;
+      empty.innerHTML = '<div class="empty"><h3>Ничего не найдено</h3><p>Измените запрос или фильтр.</p></div>';
     } else empty.innerHTML = '';
+
+    $('#studentList').innerHTML = students.map(s => `<option value="${esc(s.name)}">`).join('');
   }
 
   $('#tbody').addEventListener('click', e => {
-    const tr = e.target.closest('tr[data-id]');
+    const tr = e.target.closest('tr[data-skey]');
     if (!tr) return;
-    const id = tr.dataset.id;
-    if (e.target.closest('[data-del]')) deleteRecord(id);
-    else if (e.target.closest('[data-edit]')) editRecord(id);
-    else if (e.target.closest('[data-open]')) openView(id);
+    if (e.target.closest('[data-del]')) deleteStudent(tr.dataset.skey);
+    else if (e.target.closest('[data-open]')) openStudent(tr.dataset.skey);
   });
-  ['#search', '#filterExam', '#sortBy'].forEach(s => $(s).addEventListener('input', renderResults));
+  ['#search', '#filterStatus', '#sortBy'].forEach(s => $(s).addEventListener('input', renderResults));
 
-  /* ================== Просмотр записи ================== */
-  let viewingId = null;
-  function openView(id) {
-    const r = records.find(r => r.id === id);
-    if (!r) return;
-    viewingId = id;
-    const t = computeTotals(r);
-    const crit = criteriaOf(r.exam);
+  /* ================== Карточка студента ================== */
+  let viewingKey = null;
+  function openStudent(skey) {
+    const sum = studentSummary(skey);
+    if (!sum.count) { closeView(); return; }
+    viewingKey = skey;
+    const blocks = MEMBERS.flatMap(m => EXAM_KEYS.map(ex => sum.members[m][ex])).filter(Boolean).map(({ ev, t }) => `
+      <div class="card detail-sec eval-block">
+        <h4><span>${esc(memberLabel(ev.member))} · ${EXAMS[ev.exam].title} — ${t.total} / 100${t.complete ? '' : ' <span class="pill draft">не завершено</span>'}</span>
+          <span class="btns no-print"><button class="icon-btn" data-edit-eval="${esc(ev.id)}" title="Редактировать">${ICONS.edit}</button><button class="icon-btn del" data-del-eval="${esc(ev.id)}" title="Удалить оценку">${ICONS.trash}</button></span></h4>
+        ${criteriaOf(ev.exam).map(c => {
+          const v = ev.scores[c.id];
+          return `<div class="detail-row"><span><span class="muted">${c.code}</span>&nbsp; ${esc(c.name)}</span>${typeof v === 'number' ? `<b>${v} / ${c.max}</b>` : `<b class="empty-v">— / ${c.max}</b>`}</div>`;
+        }).join('')}
+        ${ev.comment ? `<div class="detail-row"><span style="white-space:pre-wrap"><span class="muted">Комментарий:</span> ${esc(ev.comment)}</span></div>` : ''}
+        <div class="detail-row muted" style="font-size:12px"><span>Сохранено: ${fmtDate(ev.updatedAt)}</span></div>
+      </div>`).join('');
     $('#viewBody').innerHTML = `
-      ${resultCardHTML(r, t)}
-      <div class="detail">
-        ${SECTION_META.map((s, si) => `
-          <div class="card detail-sec">
-            <h4><span><span style="color:${s.color}">●</span> ${si + 1}. ${s.title}</span><span>${t.sections[s.key].sum} / ${t.sections[s.key].max}</span></h4>
-            ${crit.filter(c => c.section === s.key).map(c => {
-              const v = r.scores[c.id];
-              return `<div class="detail-row"><span><span class="muted">${c.code}</span>&nbsp; ${esc(c.name)}</span>${typeof v === 'number' ? `<b>${v} / ${c.max}</b>` : `<b class="empty-v">не оценено / ${c.max}</b>`}</div>`;
-            }).join('')}
-          </div>`).join('')}
-        ${r.comment ? `<div class="card pad"><label class="field-label">Комментарий комиссии</label><div style="white-space:pre-wrap">${esc(r.comment)}</div></div>` : ''}
-        <p class="muted" style="font-size:12px;margin:12px 2px 0">Создано: ${fmtDate(r.createdAt)}${r.updatedAt !== r.createdAt ? ` · Изменено: ${fmtDate(r.updatedAt)}` : ''}</p>
-      </div>`;
+      <div class="card pad">
+        <div class="final-head">
+          <div><div class="muted" style="font-size:12px;font-weight:600">СТУДЕНТ</div><h2 style="font-size:22px">${esc(sum.name)}</h2>
+            <div class="muted" style="font-size:13px">${sum.done ? 'Все 6 оценок выставлены' : `Выставлено ${sum.completeCount} из ${sum.need} оценок — итог предварительный`}</div></div>
+          <div class="big"><div class="n">${fmt1(sum.final)}</div><div class="t">итоговый балл из 100</div></div>
+        </div>
+        ${matrixHTML(sum)}
+      </div>
+      <div class="detail">${blocks}</div>`;
     $('#viewOverlay').classList.add('show');
     document.body.style.overflow = 'hidden';
   }
   function closeView() {
     $('#viewOverlay').classList.remove('show');
     document.body.style.overflow = '';
-    viewingId = null;
+    viewingKey = null;
   }
   $('#viewOverlay').addEventListener('click', e => { if (e.target.id === 'viewOverlay' || e.target.closest('[data-close]')) closeView(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#viewOverlay').classList.contains('show') && !$('#confirmOverlay').classList.contains('show')) closeView(); });
-  $('#vEdit').addEventListener('click', () => viewingId && editRecord(viewingId));
-  $('#vDelete').addEventListener('click', async () => { if (viewingId && await deleteRecord(viewingId)) closeView(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || $('#confirmOverlay').classList.contains('show')) return;
+    if ($('#membersOverlay').classList.contains('show')) closeMembers();
+    else if ($('#viewOverlay').classList.contains('show')) closeView();
+  });
+  $('#vDelete').addEventListener('click', async () => { if (viewingKey && await deleteStudent(viewingKey)) closeView(); });
   $('#vPrint').addEventListener('click', () => {
     document.body.classList.add('printing');
     window.print();
     setTimeout(() => document.body.classList.remove('printing'), 300);
   });
 
+  /* ================== Имена комиссии ================== */
+  function openMembers() {
+    MEMBERS.forEach(m => $('#mn' + m).value = memberNames[m] || '');
+    $('#membersOverlay').classList.add('show');
+    setTimeout(() => $('#mn1').focus(), 30);
+  }
+  function closeMembers() { $('#membersOverlay').classList.remove('show'); }
+  $('#mCancel').addEventListener('click', closeMembers);
+  $('#membersOverlay').addEventListener('click', e => { if (e.target.id === 'membersOverlay') closeMembers(); });
+  $('#mSave').addEventListener('click', async () => {
+    if (!ready) { toast('Подождите, идёт подключение к общей таблице', 'err'); return; }
+    if (!canWrite) { toast('У вас доступ только для просмотра', 'err'); return; }
+    MEMBERS.forEach(m => memberNames[m] = $('#mn' + m).value.trim().replace(/\s+/g, ' '));
+    closeMembers();
+    await storeMembers();
+    renderMemberSeg(); refreshAll();
+    toast('Имена членов комиссии сохранены');
+  });
+
   /* ================== Экспорт CSV ================== */
   $('#exportCsv').addEventListener('click', async () => {
-    if (!records.length) { toast('Нет результатов для экспорта', 'err'); return; }
-    const list = records.map(r => ({ r, t: computeTotals(r) })).sort((a, b) => a.r.createdAt - b.r.createdAt);
-    const maxCrit = 15;
-    const head = ['№', 'ФИО', 'Экзамен',
-      'Дизайн-концепция (из 40)', 'Техническое исполнение (из 40)', 'Презентация и защита (из 10)', 'Проектный альбом (из 10)',
-      'Итого (из 100)', 'Статус', 'Заполнено критериев', 'Дата оценивания', 'Комментарий'];
-    const critCodes = criteriaOf('interior').map(c => c.code); // структура кодов одинакова для обоих заданий
-    critCodes.forEach(code => head.push(`Критерий ${code}`));
-    const cell = v => {
-      const s = String(v ?? '');
-      return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
-    const rows = list.map(({ r, t }, i) => {
-      const crit = criteriaOf(r.exam);
-      return [i + 1, r.name, EXAMS[r.exam].title,
-        t.sections.concept.sum, t.sections.tech.sum, t.sections.present.sum, t.sections.album.sum,
-        t.total, t.complete ? 'Завершено' : 'Не завершено', `${t.filled}/${t.count}`, fmtDate(r.updatedAt), r.comment || '',
-        ...critCodes.map(code => { const c = crit.find(c => c.code === code); const v = c && r.scores[c.id]; return typeof v === 'number' ? v : ''; }),
-      ];
+    const students = allStudents().sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+    if (!students.length) { toast('Нет результатов для экспорта', 'err'); return; }
+    const cell = v => { const s = String(v ?? ''); return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const num = n => n == null ? '' : String(Math.round(n * 100) / 100).replace('.', ',');
+    const rows = [];
+    rows.push(['СВОДНАЯ ВЕДОМОСТЬ']);
+    const head = ['№', 'ФИО'];
+    MEMBERS.forEach(m => head.push(`${memberLabel(m)}: интерьер`, `${memberLabel(m)}: остановка`, `${memberLabel(m)}: средний`));
+    head.push('Итоговый балл (из 100)', 'Оценок выставлено', 'Статус');
+    rows.push(head);
+    students.forEach((s, i) => {
+      const r = [i + 1, s.name];
+      MEMBERS.forEach(m => { const x = s.members[m]; r.push(x.interior ? x.interior.t.total : '', x.bus ? x.bus.t.total : '', num(x.avg)); });
+      r.push(num(s.final), `${s.completeCount} из ${s.need}`, s.done ? 'Итог' : 'Предварительно');
+      rows.push(r);
     });
-    const csv = '\uFEFF' + [head, ...rows].map(row => row.map(cell).join(';')).join('\r\n');
+    rows.push([]);
+    rows.push(['ПОДРОБНО ПО КРИТЕРИЯМ']);
+    const codes = criteriaOf('interior').map(c => c.code);
+    rows.push(['ФИО', 'Член комиссии', 'Задание', 'Дизайн-концепция (из 40)', 'Техническое исполнение (из 40)', 'Презентация и защита (из 10)', 'Проектный альбом (из 10)', 'Итого (из 100)', 'Статус', 'Комментарий', 'Дата', ...codes.map(c => 'Критерий ' + c)]);
+    students.forEach(s => MEMBERS.forEach(m => EXAM_KEYS.forEach(ex => {
+      const x = s.members[m][ex];
+      if (!x) return;
+      const crit = criteriaOf(ex);
+      rows.push([s.name, memberLabel(m), EXAMS[ex].title, x.t.sections.concept.sum, x.t.sections.tech.sum, x.t.sections.present.sum, x.t.sections.album.sum,
+        x.t.total, x.t.complete ? 'Завершено' : `Заполнено ${x.t.filled} из ${x.t.count}`, x.ev.comment || '', fmtDate(x.ev.updatedAt),
+        ...crit.map(c => typeof x.ev.scores[c.id] === 'number' ? x.ev.scores[c.id] : '')]);
+    })));
+    const csv = '\uFEFF' + rows.map(r => r.map(cell).join(';')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const d = new Date();
     const filename = `Результаты_экзамена_Дизайн_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.csv`;
     if (IN_CLAUDE) {
-      const dl = await claude.use('downloads');
-      if (!dl) { toast('Скачивание недоступно в этом окне — откройте сайт в браузере', 'err'); return; }
-      try { await dl.save({ filename, data: blob }); toast(`Экспортировано записей: ${list.length}`); }
+      let dl = null;
+      try { dl = await claude.use('downloads'); } catch {}
+      if (!dl) { toast('Скачивание недоступно в этом окне — откройте сайт в браузере на компьютере', 'err'); return; }
+      try { await dl.save({ filename, data: blob }); toast(`Экспортировано студентов: ${students.length}`); }
       catch (e) { if (e?.code !== 'declined') toast('Не удалось сохранить файл', 'err'); }
       return;
     }
@@ -1399,18 +1630,30 @@
     a.download = filename;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    toast(`Экспортировано записей: ${list.length}`);
+    toast(`Экспортировано студентов: ${students.length}`);
   });
 
-  /* ================== Синхронизация между вкладками ================== */
+  /* ================== Обновление ================== */
+  function refreshAll() {
+    updateAll();
+    renderResults();
+    if (viewingKey && $('#viewOverlay').classList.contains('show')) {
+      if (evals.some(e => e.skey === viewingKey)) openStudent(viewingKey); else closeView();
+    }
+  }
   window.addEventListener('storage', e => {
-    if (e.key === LS_RECORDS) { records = loadRecords(); renderResults(); updateAll(); }
+    if (!db && (e.key === LS_EVALS || e.key === LS_MEMBERS)) { loadLocal(); renderMemberSeg(); refreshAll(); }
   });
 
   /* ================== Старт ================== */
+  if (!IN_CLAUDE) {
+    loadLocal();
+    const r = state.editingId && evals.find(e => e.id === state.editingId);
+    if (r) baseline = JSON.stringify(snapshot(r)); else if (state.editingId) state.editingId = null;
+  }
   fillForm();
   renderResults();
-  initRemote();
+  if (IN_CLAUDE) initCloud();
 })();
 </script>
 </body>
