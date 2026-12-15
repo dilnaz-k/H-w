@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Экзамен по специальности «Дизайн» — оценивание</title>
+<style>
+  :root {
+    --bg: #f5f6fa;
+    --surface: #ffffff;
+    --ink: #1b1d24;
+    --ink-2: #4a4f5c;
+    --muted: #8a909e;
+    --line: #e6e8ef;
+    --line-2: #d6d9e3;
+    --accent: #4f46e5;
+    --accent-2: #eef0ff;
+    --ok: #16a34a;
+    --ok-bg: #e9f8ef;
+    --warn: #d97706;
+    --warn-bg: #fff6e6;
+    --danger: #dc2626;
+    --danger-bg: #fdecec;
+    --s1: #4f46e5;
+    --s2: #0891b2;
+    --s3: #db2777;
+    --s4: #ca8a04;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(20, 22, 40, .04), 0 4px 16px rgba(20, 22, 40, .05);
+    --font: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- Header ---------- */
+  header.top {
+    background: rgba(255,255,255,.85);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 30;
+  }
+  .top-inner { display: flex; align-items: center; gap: 16px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px; flex: none;
+    background: conic-gradient(from 200deg, var(--s1), var(--s2), var(--s4), var(--s3), var(--s1));
+    position: relative;
+  }
+  .logo::after { content: ""; position: absolute; inset: 9px; border-radius: 4px; background: #fff; }
+  .brand-text { min-width: 0; }
+  .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .tabs { margin-left: auto; display: flex; gap: 4px; background: #eef0f5; padding: 4px; border-radius: 12px; }
+  .tab {
+    border: 0; background: transparent; padding: 8px 14px; border-radius: 9px;
+    font-weight: 600; font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  }
+  .tab.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .tab .count { background: var(--accent); color: #fff; font-size: 11px; padding: 1px 7px; border-radius: 99px; }
+  .tab .count.zero { background: #c9ccd6; }
+  .tab .t-short { display: none; }
+
+  main { padding: 24px 0 48px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ---------- Cards ---------- */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .pad { padding: 20px 22px; }
+  h1 { font-size: 26px; letter-spacing: -.02em; margin: 0 0 4px; line-height: 1.2; }
+  h2 { font-size: 18px; letter-spacing: -.01em; margin: 0; }
+  .lead { color: var(--muted); margin: 0; font-size: 14px; }
+  label.field-label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+
+  .edit-banner {
+    display: none; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--warn-bg); border: 1px solid #f5d9a8; color: #8a4b00;
+    padding: 10px 14px; border-radius: 12px; margin-bottom: 16px; font-size: 14px;
+  }
+  .edit-banner.show { display: flex; }
+  .edit-banner b { font-weight: 700; }
+  .edit-banner .btn { margin-left: auto; }
+
+  .student-card { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  .student-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .student-fields { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; }
+  .input {
+    width: 100%; height: 46px; border: 1px solid var(--line-2); border-radius: 12px; padding: 0 14px;
+    background: #fff; outline: none; transition: border-color .15s, box-shadow .15s; font-size: 16px;
+  }
+  .input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(79,70,229,.12); }
+  .input.invalid { border-color: var(--danger); box-shadow: 0 0 0 4px rgba(220,38,38,.1); }
+  textarea.input { height: auto; min-height: 76px; padding: 12px 14px; resize: vertical; font-size: 15px; }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #eef0f5; padding: 4px; border-radius: 12px; }
+  .seg button {
+    border: 0; background: transparent; border-radius: 9px; padding: 0 10px; height: 38px;
+    font-weight: 600; font-size: 14px; color: var(--ink-2); display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .seg button .num { width: 20px; height: 20px; border-radius: 50%; background: #dfe2ea; font-size: 12px; display: grid; place-items: center; flex: none; }
+  .seg button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .seg button.active .num { background: var(--accent); color: #fff; }
+
+  /* ---------- Layout ---------- */
+  .eval-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; margin-top: 22px; align-items: start; }
+  .aside { position: sticky; top: 84px; display: grid; gap: 16px; }
+
+  /* ---------- Sections ---------- */
+  .section { margin-bottom: 18px; overflow: hidden; }
+  .section-head {
+    display: flex; align-items: center; gap: 14px; padding: 16px 22px; border-bottom: 1px solid var(--line);
+  }
+  .section-badge {
+    width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+    font-weight: 700; color: #fff; flex: none; font-size: 15px;
+  }
+  .section-title { flex: 1; min-width: 0; }
+  .section-title small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+  .section-score { text-align: right; flex: none; }
+  .section-score .val { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+  .section-score .max { color: var(--muted); font-weight: 600; font-size: 14px; }
+  .section-score .bar { width: 96px; height: 5px; background: #eef0f5; border-radius: 9px; margin-top: 4px; overflow: hidden; margin-left: auto; }
+  .section-score .bar i { display: block; height: 100%; border-radius: 9px; width: 0; transition: width .25s; }
+
+  .crit {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 14px; align-items: center;
+    padding: 14px 22px; border-bottom: 1px solid var(--line); transition: background .15s;
+  }
+  .crit:last-child { border-bottom: 0; }
+  .crit:focus-within { background: #fafbff; }
+  .crit .idx {
+    width: 28px; height: 28px; border-radius: 50%; border: 1.5px dashed var(--line-2);
+    display: grid; place-items: center; font-size: 11px; color: var(--muted); font-weight: 600; transition: all .15s;
+  }
+  .crit.filled .idx { border: 0; background: var(--ok); color: #fff; }
+  .crit .name { font-weight: 500; }
+  .crit .hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .crit .hint.err { color: var(--danger); font-weight: 600; }
+  .stepper { display: flex; align-items: center; gap: 6px; }
+  .step {
+    width: 40px; height: 40px; border-radius: 11px; border: 1px solid var(--line-2); background: #fff;
+    font-size: 20px; line-height: 1; display: grid; place-items: center; color: var(--ink-2); transition: all .12s; user-select: none;
+  }
+  .step:hover { border-color: var(--accent); color: var(--accent); }
+  .step:active { transform: scale(.94); }
+  .step:disabled { opacity: .35; pointer-events: none; }
+  .score-box { display: flex; align-items: baseline; gap: 4px; }
+  .score-input {
+    width: 58px; height: 44px; text-align: center; font-size: 20px; font-weight: 700;
+    border: 1.5px solid var(--line-2); border-radius: 11px; outline: none; background: #fff; transition: all .15s;
+  }
+  .score-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(79,70,229,.12); }
+  .score-input::placeholder { color: #c3c7d2; font-weight: 500; }
+  .crit.filled .score-input { border-color: #bfe6cc; background: var(--ok-bg); }
+  .score-input.shake { animation: shake .3s; border-color: var(--danger) !important; background: var(--danger-bg) !important; }
+  @keyframes shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+  .max-lbl { color: var(--muted); font-weight: 600; font-size: 14px; min-width: 30px; }
+  .quick { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+  .quick button {
+    min-width: 28px; height: 26px; padding: 0 6px; border-radius: 7px; border: 1px solid var(--line);
+    background: #f8f9fc; font-size: 12px; font-weight: 600; color: var(--ink-2);
+  }
+  .quick button:hover { border-color: var(--accent); color: var(--accent); }
+  .quick button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ---------- Summary ---------- */
+  .summary { padding: 20px; }
+  .ring-wrap { display: flex; align-items: center; gap: 18px; }
+  .ring { position: relative; width: 116px; height: 116px; flex: none; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+  .ring .total { font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .ring .of { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .sum-meta .label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .sum-meta .student { font-weight: 700; font-size: 16px; margin: 2px 0 6px; word-break: break-word; }
+  .sum-meta .exam { font-size: 13px; color: var(--ink-2); }
+  .progress { margin-top: 18px; }
+  .progress-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; font-weight: 500; }
+  .progress-bar { height: 8px; background: #eef0f5; border-radius: 9px; overflow: hidden; }
+  .progress-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), #7c74ff); border-radius: 9px; transition: width .25s; }
+  .progress-bar.done i { background: linear-gradient(90deg, #16a34a, #22c55e); }
+  .sum-sections { margin-top: 16px; display: grid; gap: 10px; }
+  .sum-row { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+  .sum-row .dot { width: 10px; height: 10px; border-radius: 3px; }
+  .sum-row .v { font-weight: 700; }
+  .sum-row .v span { color: var(--muted); font-weight: 500; }
+  .actions { display: grid; gap: 8px; margin-top: 18px; }
+
+  .btn {
+    border: 1px solid var(--line-2); background: #fff; height: 42px; padding: 0 16px; border-radius: 11px;
+    font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all .15s; white-space: nowrap; text-decoration: none; color: var(--ink);
+  }
+  .btn:hover { border-color: #b9bdca; background: #fafbfd; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #4338ca; border-color: #4338ca; }
+  .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn.danger:hover { background: #b91c1c; }
+  .btn.ghost-danger { color: var(--danger); }
+  .btn.ghost-danger:hover { background: var(--danger-bg); border-color: #f3b9b9; }
+  .btn.sm { height: 34px; padding: 0 11px; font-size: 13px; border-radius: 9px; }
+  .btn.lg { height: 48px; font-size: 15px; }
+  .btn svg { width: 16px; height: 16px; flex: none; }
+  .kbd-hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 4px; }
+
+  /* ---------- Result card ---------- */
+  .result-card {
+    border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: #fff; box-shadow: var(--shadow);
+  }
+  .rc-top {
+    padding: 22px 24px; color: #fff; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+  }
+  .rc-top::after {
+    content: ""; position: absolute; width: 260px; height: 260px; right: -80px; top: -120px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.22), transparent 70%);
+  }
+  .rc-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: rgba(255,255,255,.18); }
+  .rc-name { font-size: 22px; font-weight: 750; letter-spacing: -.02em; margin: 12px 0 2px; word-break: break-word; }
+  .rc-exam { opacity: .85; font-size: 14px; }
+  .rc-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; padding: 22px 24px; align-items: center; }
+  .rc-list { display: grid; gap: 12px; }
+  .rc-item .row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+  .rc-item .row b { font-weight: 700; white-space: nowrap; }
+  .rc-item .row b span { color: var(--muted); font-weight: 500; }
+  .rc-item .bar { height: 6px; border-radius: 9px; background: #eef0f5; margin-top: 5px; overflow: hidden; }
+  .rc-item .bar i { display: block; height: 100%; border-radius: 9px; }
+  .rc-total {
+    width: 150px; height: 150px; border-radius: 24px; display: grid; place-items: center; text-align: center;
+    background: var(--accent-2); border: 2px solid #d9dcff;
+  }
+  .rc-total .n { font-size: 52px; font-weight: 800; letter-spacing: -.04em; line-height: 1; color: var(--accent); }
+  .rc-total .t { font-size: 13px; color: var(--ink-2); font-weight: 600; margin-top: 4px; }
+  .rc-foot { padding: 12px 24px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .final-wrap { margin-top: 6px; }
+  .final-wrap .note { font-size: 13px; color: var(--muted); margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .final-wrap.incomplete .result-card { opacity: .62; filter: grayscale(.35); }
+  .final-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+  .comment-card { margin-bottom: 18px; }
+
+  /* ---------- Results view ---------- */
+  .results-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .stat { padding: 16px 18px; }
+  .stat .k { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .stat .v { font-size: 26px; font-weight: 800; letter-spacing: -.03em; margin-top: 4px; }
+  .stat .v small { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .toolbar { display: flex; gap: 10px; padding: 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .toolbar .input { height: 40px; font-size: 14px; }
+  .toolbar .search { flex: 1 1 220px; position: relative; }
+  .toolbar .search .input { padding-left: 38px; }
+  .toolbar .search svg { position: absolute; left: 12px; top: 12px; width: 16px; height: 16px; color: var(--muted); }
+  .toolbar select.input { width: auto; flex: 0 1 220px; padding-right: 30px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; padding: 12px 16px; background: #fafbfd; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 14px; }
+  tbody tr { transition: background .12s; }
+  tbody tr:hover { background: #fafbff; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.name-cell { font-weight: 600; cursor: pointer; }
+  td.name-cell:hover { color: var(--accent); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .pill.interior { background: #eef0ff; color: #3730a3; }
+  .pill.bus { background: #e3f6fa; color: #0e6a80; }
+  .pill.done { background: var(--ok-bg); color: #15803d; }
+  .pill.draft { background: var(--warn-bg); color: #a35a00; }
+  .score-pill { display: inline-block; min-width: 54px; text-align: center; font-weight: 800; padding: 5px 10px; border-radius: 10px; font-size: 15px; }
+  .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; color: var(--ink-2); transition: all .12s; }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .icon-btn.del:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .empty { text-align: center; padding: 56px 20px; color: var(--muted); }
+  .empty .ico { width: 56px; height: 56px; border-radius: 16px; background: #eef0f5; display: grid; place-items: center; margin: 0 auto 12px; }
+  .empty .ico svg { width: 26px; height: 26px; }
+  .empty h3 { color: var(--ink); margin: 0 0 4px; font-size: 16px; }
+  .muted { color: var(--muted); }
+  .nowrap { white-space: nowrap; }
+
+  /* ---------- Modal ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(17, 19, 33, .45); z-index: 100; display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; animation: fade .15s; }
+  .overlay.show { display: flex; }
+  @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+  .modal { background: #f7f8fb; border-radius: 22px; width: 100%; max-width: 760px; box-shadow: 0 20px 60px rgba(0,0,0,.25); animation: pop .18s ease-out; }
+  .modal.small { max-width: 440px; background: #fff; }
+  @keyframes pop { from { transform: translateY(10px) scale(.98); opacity: 0 } to { transform: none; opacity: 1 } }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 22px; }
+  .modal-body { padding: 0 22px 22px; }
+  .modal-foot { display: flex; gap: 10px; justify-content: flex-end; padding: 0 22px 22px; flex-wrap: wrap; }
+  .close-x { width: 36px; height: 36px; border-radius: 10px; border: 0; background: #eceef4; display: grid; place-items: center; font-size: 20px; color: var(--ink-2); flex: none; }
+  .close-x:hover { background: #e1e4ec; }
+  .detail { margin-top: 16px; }
+  .detail-sec { margin-bottom: 12px; }
+  .detail-sec h4 { margin: 0; padding: 12px 16px; font-size: 14px; display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); }
+  .detail-row { display: flex; justify-content: space-between; gap: 14px; padding: 9px 16px; font-size: 14px; border-bottom: 1px solid var(--line); }
+  .detail-row:last-child { border-bottom: 0; }
+  .detail-row b { white-space: nowrap; }
+  .detail-row b.empty-v { color: var(--warn); font-weight: 600; }
+  .confirm-ico { width: 48px; height: 48px; border-radius: 14px; background: var(--danger-bg); color: var(--danger); display: grid; place-items: center; margin-bottom: 12px; }
+  .confirm-ico.info { background: var(--accent-2); color: var(--accent); }
+  .confirm-ico svg { width: 24px; height: 24px; }
+  .modal.small .modal-body { padding: 24px 24px 18px; }
+  .modal.small h3 { margin: 0 0 6px; font-size: 18px; }
+  .modal.small p { margin: 0; color: var(--ink-2); font-size: 14px; }
+
+  /* ---------- Toast ---------- */
+  .toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 200; display: grid; gap: 8px; width: max-content; max-width: calc(100% - 32px); }
+  .toast { background: #1b1d24; color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 500; box-shadow: 0 10px 30px rgba(0,0,0,.2); display: flex; align-items: center; gap: 10px; animation: pop .2s; }
+  .toast.ok::before { content: "✓"; width: 20px; height: 20px; border-radius: 50%; background: var(--ok); display: grid; place-items: center; font-size: 12px; flex: none; }
+  .toast.err::before { content: "!"; width: 20px; height: 20px; border-radius: 50%; background: var(--danger); display: grid; place-items: center; font-size: 12px; font-weight: 800; flex: none; }
+
+  /* ---------- Mobile bottom bar ---------- */
+  .mbar { display: none; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1020px) {
+    .eval-grid { grid-template-columns: minmax(0, 1fr); }
+    .aside { position: static; order: -1; }
+    .aside .summary .actions { display: none; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mbar {
+      display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; gap: 12px; align-items: center;
+      background: rgba(255,255,255,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    }
+    .mbar .mt { font-size: 22px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+    .mbar .mt small { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .mbar .mp { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .mbar .btn { margin-left: auto; }
+    body.on-eval main { padding-bottom: 96px; }
+    body:not(.on-eval) .mbar { display: none; }
+    .toasts { bottom: 90px; }
+  }
+  @media (max-width: 720px) {
+    .container { padding: 0 12px; }
+    .brand-sub { display: none; }
+    .tab { padding: 8px 10px; font-size: 13px; }
+    .tab .t-long { display: none; }
+    .tab .t-short { display: inline; }
+    h1 { font-size: 21px; }
+    .pad { padding: 16px; }
+    .student-fields { grid-template-columns: 1fr; }
+    .aside { display: none; }
+    .section-head { padding: 14px 16px; }
+    .crit { grid-template-columns: 24px minmax(0, 1fr); padding: 12px 16px; gap: 10px 12px; }
+    .crit .idx { width: 24px; height: 24px; }
+    .crit .ctrl { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+    .crit .quick { display: none; }
+    .step { width: 44px; height: 44px; }
+    .rc-body { grid-template-columns: 1fr; }
+    .rc-total { width: 100%; height: auto; padding: 18px; grid-auto-flow: column; gap: 12px; justify-content: center; align-items: baseline; }
+    .rc-total .n { font-size: 46px; }
+    .hide-sm { display: none; }
+    th, td { padding: 10px 10px; }
+    .toolbar select.input { flex: 1 1 140px; }
+    .overlay { padding: 12px 8px; }
+    .modal-head, .modal-body, .modal-foot { padding-left: 14px; padding-right: 14px; }
+  }
+  @media (max-width: 420px) {
+    .seg { grid-template-columns: 1fr; }
+    .stats { gap: 10px; }
+    .stat .v { font-size: 22px; }
+  }
+
+  /* ---------- Print (only the opened record) ---------- */
+  @media print {
+    body.printing > *:not(#viewOverlay):not(.toasts) { display: none !important; }
+    body.printing #viewOverlay { position: static; display: block; background: none; padding: 0; overflow: visible; }
+    body.printing .modal { box-shadow: none; max-width: none; background: #fff; }
+    body.printing .no-print { display: none !important; }
+    body.printing .rc-top { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body.printing .card, body.printing .result-card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="on-eval">
+
+<header class="top">
+  <div class="container top-inner">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div class="brand-text">
+        <div class="brand-title">Экзамен «Дизайн»</div>
+        <div class="brand-sub">Оценочный лист комиссии</div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="eval" role="tab">Оценивание</button>
+      <button class="tab" data-view="results" role="tab"><span><span class="t-long">Результаты экзамена</span><span class="t-short">Результаты</span></span><span class="count zero" id="tabCount">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ================= EVALUATION ================= -->
+  <section class="view active container" id="view-eval">
+    <div class="edit-banner" id="editBanner">
+      <span>✎ Редактирование сохранённой оценки: <b id="editName"></b></span>
+      <button class="btn sm" id="cancelEdit">Отменить редактирование</button>
+    </div>
+
+    <div class="card pad student-card">
+      <div class="student-head">
+        <div>
+          <h1>Квалификационный экзамен по специальности «Дизайн»</h1>
+          <p class="lead">Введите ФИО студента, выберите задание и выставьте баллы по критериям. Итог считается автоматически.</p>
+        </div>
+      </div>
+      <div class="student-fields">
+        <div>
+          <label class="field-label" for="studentName">ФИО студента</label>
+          <input class="input" id="studentName" type="text" placeholder="Например: Иванова Анна Сергеевна" autocomplete="off">
+        </div>
+        <div>
+          <label class="field-label">Экзаменационное задание</label>
+          <div class="seg" id="examSeg">
+            <button type="button" data-exam="interior" class="active"><span class="num">1</span>Дизайн интерьера</button>
+            <button type="button" data-exam="bus"><span class="num">2</span>Автобусная остановка</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="eval-grid">
+      <div>
+        <div id="sections"></div>
+
+        <div class="card pad comment-card">
+          <label class="field-label" for="comment">Комментарий комиссии <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">(необязательно)</span></label>
+          <textarea class="input" id="comment" placeholder="Замечания, сильные стороны работы, вопросы на защите…"></textarea>
+        </div>
+
+        <div class="final-wrap" id="finalWrap">
+          <p class="note" id="finalNote"></p>
+          <div id="finalCard"></div>
+          <div class="final-actions">
+            <button class="btn primary lg" data-action="save">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+              Сохранить результат
+            </button>
+            <button class="btn lg" data-action="new">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Следующий студент
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="aside">
+        <div class="card summary">
+          <div class="ring-wrap">
+            <div class="ring">
+              <svg width="116" height="116" viewBox="0 0 116 116">
+                <circle cx="58" cy="58" r="50" fill="none" stroke="#eef0f5" stroke-width="10"/>
+                <circle id="ringArc" cx="58" cy="58" r="50" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition: stroke-dashoffset .35s"/>
+                <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+              </svg>
+              <div class="center"><div><div class="total" id="sumTotal">0</div><div class="of">из 100</div></div></div>
+            </div>
+            <div class="sum-meta">
+              <div class="label">Студент</div>
+              <div class="student" id="sumName">—</div>
+              <div class="exam" id="sumExam"></div>
+            </div>
+          </div>
+          <div class="progress">
+            <div class="progress-top"><span>Заполнено критериев</span><span id="sumProgress">0 из 0</span></div>
+            <div class="progress-bar" id="sumBar"><i></i></div>
+          </div>
+          <div class="sum-sections" id="sumSections"></div>
+          <div class="actions">
+            <button class="btn primary lg" data-action="save">Сохранить результат</button>
+            <button class="btn" data-action="new">Следующий студент</button>
+            <button class="btn ghost-danger sm" data-action="reset">Очистить баллы</button>
+            <div class="kbd-hint">Enter — к следующему критерию · ↑/↓ — изменить балл</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section class="view container" id="view-results">
+    <div class="results-head">
+      <div>
+        <h1>Результаты экзамена</h1>
+        <p class="lead">Все оценённые студенты. Данные хранятся в этом браузере и не пропадут после закрытия страницы.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="exportCsv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Экспорт в Excel (CSV)
+        </button>
+        <button class="btn primary" data-action="new-from-results">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Оценить студента
+        </button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="card stat"><div class="k">Оценено</div><div class="v" id="stCount">0</div></div>
+      <div class="card stat"><div class="k">Средний балл</div><div class="v" id="stAvg">—</div></div>
+      <div class="card stat"><div class="k">Лучший результат</div><div class="v" id="stMax">—</div></div>
+      <div class="card stat"><div class="k">Не завершено</div><div class="v" id="stDraft">0</div></div>
+    </div>
+
+    <div class="card" style="overflow:hidden">
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="input" id="search" type="search" placeholder="Поиск по ФИО">
+        </div>
+        <select class="input" id="filterExam">
+          <option value="all">Все задания</option>
+          <option value="interior">Дизайн интерьера</option>
+          <option value="bus">Дизайн автобусной остановки</option>
+        </select>
+        <select class="input" id="sortBy">
+          <option value="date">Сначала новые</option>
+          <option value="name">По алфавиту</option>
+          <option value="score-desc">По баллу ↓</option>
+          <option value="score-asc">По баллу ↑</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th class="hide-sm">№</th>
+              <th>ФИО</th>
+              <th>Экзамен</th>
+              <th>Итог</th>
+              <th class="hide-sm">Статус</th>
+              <th class="hide-sm">Дата</th>
+              <th style="text-align:right">Действия</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div id="emptyState"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Mobile bottom bar -->
+<div class="mbar">
+  <div>
+    <div class="mt"><span id="mTotal">0</span> <small>/ 100</small></div>
+    <div class="mp" id="mProgress">0 из 0 критериев</div>
+  </div>
+  <button class="btn primary" data-action="save">Сохранить</button>
+</div>
+
+<!-- View modal -->
+<div class="overlay" id="viewOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head no-print">
+      <h2>Подробная оценка</h2>
+      <button class="close-x" data-close>×</button>
+    </div>
+    <div class="modal-body" id="viewBody"></div>
+    <div class="modal-foot no-print">
+      <button class="btn ghost-danger" id="vDelete">Удалить</button>
+      <button class="btn" id="vPrint">Печать</button>
+      <button class="btn primary" id="vEdit">Редактировать</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal small" role="alertdialog" aria-modal="true">
+    <div class="modal-body">
+      <div class="confirm-ico" id="cIco"></div>
+      <h3 id="cTitle"></h3>
+      <p id="cText"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="cCancel">Отмена</button>
+      <button class="btn danger" id="cOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ================== Конфигурация экзаменов ================== */
+  const SECTION_META = [
+    { key: 'concept', title: 'Дизайн-концепция',        short: 'Дизайн-концепция',      color: 'var(--s1)', hex: '#4f46e5' },
+    { key: 'tech',    title: 'Техническое исполнение',  short: 'Техническое исполнение', color: 'var(--s2)', hex: '#0891b2' },
+    { key: 'present', title: 'Презентация и защита',    short: 'Презентация',           color: 'var(--s3)', hex: '#db2777' },
+    { key: 'album',   title: 'Проектный альбом',        short: 'Проектный альбом',      color: 'var(--s4)', hex: '#ca8a04' },
+  ];
+
+  const EXAMS = {
+    interior: {
+      title: 'Дизайн интерьера',
+      sections: {
+        concept: [
+          ['Соответствие заданному стилю и направлению', 10],
+          ['Целостность и оригинальность дизайн-концепции', 10],
+          ['Сочетание цветов, материалов и фактур', 10],
+          ['Эстетика, функциональность и эргономичность', 10],
+        ],
+        tech: [
+          ['Планировочное решение и зонирование', 10],
+          ['Точность чертежей, размеров и технической документации', 10],
+          ['Качество 3D-моделирования и визуализации', 10],
+          ['Детализация проекта и отсутствие технических ошибок', 10],
+        ],
+        present: [
+          ['Логичность и последовательность презентации', 3],
+          ['Обоснование выбранной концепции', 3],
+          ['Грамотность речи и уверенность', 2],
+          ['Ответы на вопросы комиссии', 2],
+        ],
+        album: [
+          ['Полнота представленных материалов', 4],
+          ['Качество оформления страниц', 3],
+          ['Качество печати и аккуратность оформления', 3],
+        ],
+      },
+    },
+    bus: {
+      title: 'Дизайн автобусной остановки',
+      sections: {
+        concept: [
+          ['Соответствие концепции тематике и назначению остановки', 10],
+          ['Оригинальность и эстетическая привлекательность', 10],
+          ['Сочетание форм, цветов и материалов', 10],
+          ['Удобство, эргономичность и комфорт пассажиров', 10],
+        ],
+        tech: [
+          ['Корректность чертежей, планов и габаритных размеров', 10],
+          ['Качество 3D-моделирования и визуализации', 10],
+          ['Проработка конструктивных элементов', 10],
+          ['Функциональность, безопасность и устойчивость конструкции', 10],
+        ],
+        present: [
+          ['Последовательность презентации', 3],
+          ['Обоснование дизайнерских и конструктивных решений', 3],
+          ['Уверенность и грамотность выступления', 2],
+          ['Ответы на вопросы комиссии', 2],
+        ],
+        album: [
+          ['Полнота проектной документации', 4],
+          ['Качество графического оформления', 3],
+          ['Качество печати и аккуратность оформления', 3],
+        ],
+      },
+    },
+  };
+
+  // Плоский список критериев экзамена: [{id, section, idx, name, max}]
+  function criteriaOf(exam) {
+    const list = [];
+    SECTION_META.forEach((s, si) => {
+      EXAMS[exam].sections[s.key].forEach(([name, max], i) => {
+        list.push({ id: `${s.key}_${i}`, section: s.key, sIndex: si, idx: i, code: `${si + 1}.${i + 1}`, name, max });
+      });
+    });
+    return list;
+  }
+  function sectionMax(exam, key) { return EXAMS[exam].sections[key].reduce((a, c) => a + c[1], 0); }
+
+  /* ================== Хранилище ================== */
+  const LS_RECORDS = 'designExam.records.v1';
+  const LS_DRAFT = 'designExam.draft.v1';
+
+  function loadRecords() {
+    try { const r = JSON.parse(localStorage.getItem(LS_RECORDS)); return Array.isArray(r) ? r : []; }
+    catch { return []; }
+  }
+  function saveRecords() {
+    try { localStorage.setItem(LS_RECORDS, JSON.stringify(records)); return true; }
+    catch (e) { toast('Не удалось сохранить: хранилище браузера недоступно', 'err'); return false; }
+  }
+  function saveDraft() {
+    try { localStorage.setItem(LS_DRAFT, JSON.stringify(state)); } catch {}
+  }
+
+  /* ================== Расчёты ================== */
+  function computeTotals(rec) {
+    const crit = criteriaOf(rec.exam);
+    const sections = {};
+    SECTION_META.forEach(s => sections[s.key] = { sum: 0, max: sectionMax(rec.exam, s.key), filled: 0, count: 0 });
+    let total = 0, filled = 0;
+    crit.forEach(c => {
+      const v = rec.scores[c.id];
+      const sec = sections[c.section];
+      sec.count++;
+      if (typeof v === 'number') { sec.sum += v; sec.filled++; total += v; filled++; }
+    });
+    return { sections, total, filled, count: crit.length, complete: filled === crit.length };
+  }
+
+  /* ================== Состояние ================== */
+  let records = loadRecords();
+  const emptyState = (exam = 'interior') => ({ editingId: null, name: '', exam, scores: {}, comment: '' });
+  let state = (() => {
+    try {
+      const d = JSON.parse(localStorage.getItem(LS_DRAFT));
+      if (d && EXAMS[d.exam] && typeof d.scores === 'object') {
+        if (d.editingId && !records.some(r => r.id === d.editingId)) d.editingId = null;
+        return { ...emptyState(), ...d };
+      }
+    } catch {}
+    return emptyState();
+  })();
+  let baseline = JSON.stringify(snapshot()); // для определения несохранённых изменений
+  if (state.editingId) {
+    const r = records.find(r => r.id === state.editingId);
+    if (r) baseline = JSON.stringify(snapshot(r));
+  } else if (!isBlank()) {
+    baseline = JSON.stringify(snapshot(emptyState(state.exam)));
+  }
+
+  function snapshot(s = state) {
+    return { name: (s.name || '').trim(), exam: s.exam, scores: Object.fromEntries(Object.entries(s.scores || {}).filter(([, v]) => typeof v === 'number').sort()), comment: (s.comment || '').trim() };
+  }
+  function isDirty() { return JSON.stringify(snapshot()) !== baseline; }
+  function isBlank() { return !state.name.trim() && !state.comment.trim() && !Object.values(state.scores).some(v => typeof v === 'number'); }
+
+  /* ================== Утилиты ================== */
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const fmtDate = ts => new Date(ts).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  function plural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+    return many;
+  }
+  function scoreColor(total) {
+    if (total >= 85) return { bg: '#e9f8ef', fg: '#15803d' };
+    if (total >= 70) return { bg: '#eef0ff', fg: '#3730a3' };
+    if (total >= 50) return { bg: '#fff6e6', fg: '#a35a00' };
+    return { bg: '#fdecec', fg: '#b91c1c' };
+  }
+
+  function toast(msg, type = 'ok') {
+    const t = document.createElement('div');
+    t.className = 'toast ' + type;
+    t.textContent = msg;
+    $('#toasts').appendChild(t);
+    setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2600);
+  }
+
+  const ICONS = {
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>',
+  };
+
+  /* ================== Диалог подтверждения ================== */
+  function confirmDialog({ title, text, ok = 'Подтвердить', danger = true }) {
+    return new Promise(resolve => {
+      const ov = $('#confirmOverlay');
+      $('#cTitle').textContent = title;
+      $('#cText').innerHTML = text;
+      $('#cIco').className = 'confirm-ico' + (danger ? '' : ' info');
+      $('#cIco').innerHTML = danger ? ICONS.trash : ICONS.info;
+      const okBtn = $('#cOk');
+      okBtn.textContent = ok;
+      okBtn.className = 'btn ' + (danger ? 'danger' : 'primary');
+      ov.classList.add('show');
+      setTimeout(() => okBtn.focus(), 30);
+      const done = v => {
+        ov.classList.remove('show');
+        okBtn.onclick = $('#cCancel').onclick = ov.onclick = null;
+        document.removeEventListener('keydown', onKey, true);
+        resolve(v);
+      };
+      const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } };
+      document.addEventListener('keydown', onKey, true);
+      okBtn.onclick = () => done(true);
+      $('#cCancel').onclick = () => done(false);
+      ov.onclick = e => { if (e.target === ov) done(false); };
+    });
+  }
+
+  /* ================== Рендер формы оценивания ================== */
+  function buildSections() {
+    const exam = state.exam;
+    const html = SECTION_META.map((s, si) => {
+      const crits = EXAMS[exam].sections[s.key];
+      const smax = sectionMax(exam, s.key);
+      return `
+      <div class="card section" data-section="${s.key}">
+        <div class="section-head">
+          <div class="section-badge" style="background:${s.color}">${si + 1}</div>
+          <div class="section-title"><h2>${s.title}</h2><small>Раздел ${si + 1} · ${crits.length} ${plural(crits.length, 'критерий', 'критерия', 'критериев')}</small></div>
+          <div class="section-score">
+            <div><span class="val" data-sec-val="${s.key}">0</span> <span class="max">/ ${smax}</span></div>
+            <div class="bar"><i data-sec-bar="${s.key}" style="background:${s.color}"></i></div>
+          </div>
+        </div>
+        ${crits.map(([name, max], i) => {
+          const id = `${s.key}_${i}`;
+          const quick = Array.from({ length: max + 1 }, (_, n) => `<button type="button" data-quick="${n}" tabindex="-1">${n}</button>`).join('');
+          return `
+          <div class="crit" data-id="${id}" data-max="${max}">
+            <div class="idx" data-code="${si + 1}.${i + 1}">${si + 1}.${i + 1}</div>
+            <div>
+              <div class="name">${esc(name)}</div>
+              <div class="hint" data-hint>Максимум — ${max} ${plural(max, 'балл', 'балла', 'баллов')}</div>
+              <div class="quick">${quick}</div>
+            </div>
+            <div class="ctrl">
+              <div class="stepper">
+                <button type="button" class="step" data-step="-1" aria-label="Уменьшить">−</button>
+                <div class="score-box">
+                  <input class="score-input" type="text" inputmode="numeric" maxlength="2" placeholder="—" aria-label="${esc(name)}, максимум ${max}" data-input>
+                  <span class="max-lbl">/ ${max}</span>
+                </div>
+                <button type="button" class="step" data-step="1" aria-label="Увеличить">+</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }).join('');
+    $('#sections').innerHTML = html;
+    syncInputs();
+  }
+
+  function syncInputs() {
+    $$('.crit').forEach(row => {
+      const v = state.scores[row.dataset.id];
+      $('[data-input]', row).value = typeof v === 'number' ? v : '';
+    });
+    updateAll();
+  }
+
+  function setScore(id, value, { fromInput = false } = {}) {
+    const row = $(`.crit[data-id="${id}"]`);
+    const max = +row.dataset.max;
+    const input = $('[data-input]', row);
+    const hint = $('[data-hint]', row);
+    let warn = '';
+    if (value === null || value === '' || Number.isNaN(value)) {
+      delete state.scores[id];
+    } else {
+      let v = Math.round(value);
+      if (v > max) { v = max; warn = `Нельзя больше ${max} — установлен максимум`; }
+      if (v < 0) { v = 0; warn = 'Нельзя меньше 0'; }
+      state.scores[id] = v;
+    }
+    const cur = state.scores[id];
+    const shown = typeof cur === 'number' ? String(cur) : '';
+    if (!fromInput || input.value !== shown) input.value = shown;
+    if (warn) {
+      input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
+      hint.textContent = warn; hint.classList.add('err');
+      clearTimeout(row._t);
+      row._t = setTimeout(() => { hint.textContent = `Максимум — ${max} ${plural(max, 'балл', 'балла', 'баллов')}`; hint.classList.remove('err'); input.classList.remove('shake'); }, 1800);
+    }
+    updateAll();
+    saveDraft();
+  }
+
+  function updateAll() {
+    const t = computeTotals(state);
+    // строки критериев
+    $$('.crit').forEach(row => {
+      const v = state.scores[row.dataset.id];
+      const has = typeof v === 'number';
+      row.classList.toggle('filled', has);
+      $('.idx', row).textContent = has ? '✓' : $('.idx', row).dataset.code;
+      const max = +row.dataset.max;
+      $('[data-step="-1"]', row).disabled = has && v <= 0;
+      $('[data-step="1"]', row).disabled = has && v >= max;
+      $$('[data-quick]', row).forEach(b => b.classList.toggle('on', has && +b.dataset.quick === v));
+    });
+    // разделы
+    SECTION_META.forEach(s => {
+      const sec = t.sections[s.key];
+      const el = $(`[data-sec-val="${s.key}"]`); if (el) el.textContent = sec.sum;
+      const bar = $(`[data-sec-bar="${s.key}"]`); if (bar) bar.style.width = (sec.sum / sec.max * 100) + '%';
+    });
+    // сводка
+    $('#sumTotal').textContent = t.total;
+    $('#ringArc').style.strokeDashoffset = 314.16 * (1 - t.total / 100);
+    $('#sumName').textContent = state.name.trim() || '—';
+    $('#sumExam').textContent = EXAMS[state.exam].title;
+    $('#sumProgress').textContent = `${t.filled} из ${t.count}`;
+    $('#sumBar i').style.width = (t.filled / t.count * 100) + '%';
+    $('#sumBar').classList.toggle('done', t.complete);
+    $('#sumSections').innerHTML = SECTION_META.map(s => {
+      const sec = t.sections[s.key];
+      return `<div class="sum-row"><span class="dot" style="background:${s.color}"></span><span>${s.title}</span><span class="v">${sec.sum} <span>/ ${sec.max}</span></span></div>`;
+    }).join('');
+    $('#mTotal').textContent = t.total;
+    $('#mProgress').textContent = `${t.filled} из ${t.count} ${plural(t.count, 'критерия', 'критериев', 'критериев')}`;
+    // итоговая карточка
+    const left = t.count - t.filled;
+    $('#finalWrap').classList.toggle('incomplete', !t.complete);
+    $('#finalNote').innerHTML = t.complete
+      ? '<span class="pill done">✓ Оценивание завершено</span> Проверьте данные и сохраните результат.'
+      : `<span class="pill draft">Предварительно</span> Осталось заполнить ${left} ${plural(left, 'критерий', 'критерия', 'критериев')}.`;
+    $('#finalCard').innerHTML = resultCardHTML({ ...state, updatedAt: null }, t);
+    // баннер редактирования
+    const editing = state.editingId && records.find(r => r.id === state.editingId);
+    $('#editBanner').classList.toggle('show', !!editing);
+    if (editing) $('#editName').textContent = editing.name;
+  }
+
+  function resultCardHTML(rec, t = computeTotals(rec)) {
+    const name = (rec.name || '').trim() || 'ФИО не указано';
+    const status = t.complete ? '✓ Оценивание завершено' : `Заполнено ${t.filled} из ${t.count}`;
+    return `
+    <div class="result-card">
+      <div class="rc-top">
+        <span class="rc-status">${status}</span>
+        <div class="rc-name">${esc(name)}</div>
+        <div class="rc-exam">Экзамен: «${EXAMS[rec.exam].title}»</div>
+      </div>
+      <div class="rc-body">
+        <div class="rc-list">
+          ${SECTION_META.map(s => {
+            const sec = t.sections[s.key];
+            return `<div class="rc-item"><div class="row"><span>${s.title}</span><b>${sec.sum} <span>/ ${sec.max}</span></b></div><div class="bar"><i style="width:${sec.sum / sec.max * 100}%;background:${s.color}"></i></div></div>`;
+          }).join('')}
+        </div>
+        <div class="rc-total"><div class="n">${t.total}</div><div class="t">из 100 баллов</div></div>
+      </div>
+      ${rec.updatedAt ? `<div class="rc-foot"><span>Квалификационный экзамен «Дизайн»</span><span>Сохранено: ${fmtDate(rec.updatedAt)}</span></div>` : ''}
+    </div>`;
+  }
+
+  /* ================== События формы ================== */
+  const sectionsEl = $('#sections');
+
+  sectionsEl.addEventListener('input', e => {
+    const input = e.target.closest('[data-input]');
+    if (!input) return;
+    const id = input.closest('.crit').dataset.id;
+    const digits = input.value.replace(/[^\d]/g, '');
+    if (input.value !== digits) input.value = digits;
+    setScore(id, digits === '' ? null : parseInt(digits, 10), { fromInput: true });
+  });
+
+  sectionsEl.addEventListener('click', e => {
+    const step = e.target.closest('[data-step]');
+    const quick = e.target.closest('[data-quick]');
+    if (!step && !quick) return;
+    const row = e.target.closest('.crit');
+    const id = row.dataset.id;
+    if (quick) { setScore(id, +quick.dataset.quick); return; }
+    const d = +step.dataset.step;
+    const cur = state.scores[id];
+    if (typeof cur !== 'number') setScore(id, d > 0 ? 1 : 0);
+    else setScore(id, cur + d);
+  });
+
+  sectionsEl.addEventListener('keydown', e => {
+    const input = e.target.closest('[data-input]');
+    if (!input) return;
+    const id = input.closest('.crit').dataset.id;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const cur = state.scores[id];
+      const d = e.key === 'ArrowUp' ? 1 : -1;
+      setScore(id, typeof cur !== 'number' ? (d > 0 ? 1 : 0) : cur + d);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const all = $$('[data-input]');
+      const i = all.indexOf(input);
+      const next = all.slice(i + 1).find(x => x.value === '') || all[i + 1];
+      if (next) { next.focus(); next.select(); next.closest('.crit').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      else $('#comment').focus();
+    }
+  });
+  sectionsEl.addEventListener('focusin', e => { if (e.target.matches('[data-input]')) e.target.select(); });
+
+  $('#studentName').addEventListener('input', e => {
+    state.name = e.target.value;
+    e.target.classList.remove('invalid');
+    updateAll(); saveDraft();
+  });
+  $('#studentName').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); const f = $$('[data-input]').find(x => x.value === ''); (f || $$('[data-input]')[0]).focus(); }
+  });
+  $('#comment').addEventListener('input', e => { state.comment = e.target.value; saveDraft(); });
+
+  $('#examSeg').addEventListener('click', async e => {
+    const b = e.target.closest('[data-exam]');
+    if (!b || b.dataset.exam === state.exam) return;
+    const hasScores = Object.values(state.scores).some(v => typeof v === 'number');
+    if (hasScores) {
+      const ok = await confirmDialog({
+        title: 'Сменить задание?',
+        text: 'Критерии для заданий разные, поэтому уже выставленные баллы будут сброшены. ФИО и комментарий сохранятся.',
+        ok: 'Сменить и сбросить баллы', danger: false,
+      });
+      if (!ok) return;
+    }
+    state.exam = b.dataset.exam;
+    state.scores = {};
+    renderExamSeg();
+    buildSections();
+    saveDraft();
+  });
+
+  function renderExamSeg() {
+    $$('#examSeg [data-exam]').forEach(b => b.classList.toggle('active', b.dataset.exam === state.exam));
+  }
+
+  function fillForm() {
+    $('#studentName').value = state.name;
+    $('#studentName').classList.remove('invalid');
+    $('#comment').value = state.comment;
+    renderExamSeg();
+    buildSections();
+  }
+
+  /* ================== Сохранение ================== */
+  async function saveResult() {
+    const name = state.name.trim().replace(/\s+/g, ' ');
+    if (!name) {
+      showView('eval');
+      const n = $('#studentName');
+      n.classList.add('invalid');
+      n.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      n.focus();
+      toast('Введите ФИО студента', 'err');
+      return;
+    }
+    const t = computeTotals(state);
+    if (!t.complete) {
+      const left = t.count - t.filled;
+      const ok = await confirmDialog({
+        title: 'Оценивание не завершено',
+        text: `Не заполнено ${left} ${plural(left, 'критерий', 'критерия', 'критериев')}. Сохранить результат как незавершённый? Его можно будет дооценить позже через вкладку «Результаты экзамена».`,
+        ok: 'Сохранить как есть', danger: false,
+      });
+      if (!ok) return;
+    }
+    if (!state.editingId) {
+      const dup = records.find(r => r.name.toLowerCase() === name.toLowerCase() && r.exam === state.exam);
+      if (dup) {
+        const ok = await confirmDialog({
+          title: 'Такой студент уже есть',
+          text: `Для «${esc(dup.name)}» уже сохранена оценка по заданию «${EXAMS[dup.exam].title}» (${computeTotals(dup).total} баллов). Сохранить ещё одну запись?`,
+          ok: 'Сохранить ещё одну', danger: false,
+        });
+        if (!ok) return;
+      }
+    }
+    const now = Date.now();
+    const scores = Object.fromEntries(Object.entries(state.scores).filter(([, v]) => typeof v === 'number'));
+    let rec;
+    if (state.editingId && records.some(r => r.id === state.editingId)) {
+      rec = records.find(r => r.id === state.editingId);
+      Object.assign(rec, { name, exam: state.exam, scores, comment: state.comment.trim(), updatedAt: now });
+    } else {
+      rec = { id: uid(), name, exam: state.exam, scores, comment: state.comment.trim(), createdAt: now, updatedAt: now };
+      records.push(rec);
+    }
+    if (!saveRecords()) return;
+    state.editingId = rec.id;
+    state.name = name;
+    $('#studentName').value = name;
+    baseline = JSON.stringify(snapshot());
+    saveDraft();
+    updateAll();
+    renderResults();
+    toast(`Результат сохранён: ${name} — ${computeTotals(rec).total} из 100`);
+  }
+
+  async function newStudent({ force = false } = {}) {
+    if (!force && isDirty() && !isBlank()) {
+      const ok = await confirmDialog({
+        title: 'Есть несохранённые изменения',
+        text: 'Текущая оценка не сохранена. Начать оценивание следующего студента без сохранения?',
+        ok: 'Не сохранять и продолжить',
+      });
+      if (!ok) return false;
+    }
+    state = emptyState(state.exam);
+    baseline = JSON.stringify(snapshot());
+    fillForm();
+    saveDraft();
+    showView('eval');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => $('#studentName').focus(), 250);
+    return true;
+  }
+
+  async function resetScores() {
+    if (!Object.values(state.scores).some(v => typeof v === 'number')) { toast('Баллы ещё не выставлены', 'err'); return; }
+    const ok = await confirmDialog({ title: 'Очистить все баллы?', text: 'Все выставленные баллы текущего студента будут удалены. ФИО и комментарий останутся.', ok: 'Очистить' });
+    if (!ok) return;
+    state.scores = {};
+    syncInputs(); saveDraft();
+  }
+
+  async function editRecord(id) {
+    const r = records.find(r => r.id === id);
+    if (!r) return;
+    if (state.editingId !== id && isDirty() && !isBlank()) {
+      const ok = await confirmDialog({
+        title: 'Есть несохранённые изменения',
+        text: 'Текущая оценка не сохранена. Открыть другую запись для редактирования без сохранения?',
+        ok: 'Открыть без сохранения',
+      });
+      if (!ok) return;
+    }
+    state = { editingId: r.id, name: r.name, exam: r.exam, scores: { ...r.scores }, comment: r.comment || '' };
+    baseline = JSON.stringify(snapshot());
+    fillForm(); saveDraft();
+    closeView();
+    showView('eval');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function deleteRecord(id) {
+    const r = records.find(r => r.id === id);
+    if (!r) return false;
+    const ok = await confirmDialog({
+      title: 'Удалить запись?',
+      text: `Оценка студента <b>${esc(r.name)}</b> (${EXAMS[r.exam].title}, ${computeTotals(r).total} баллов) будет удалена без возможности восстановления.`,
+      ok: 'Удалить',
+    });
+    if (!ok) return false;
+    records = records.filter(x => x.id !== id);
+    saveRecords();
+    if (state.editingId === id) { state.editingId = null; baseline = JSON.stringify(snapshot(emptyState(state.exam))); saveDraft(); updateAll(); }
+    renderResults();
+    toast('Запись удалена');
+    return true;
+  }
+
+  $('#cancelEdit').addEventListener('click', async () => {
+    if (isDirty()) {
+      const ok = await confirmDialog({ title: 'Отменить редактирование?', text: 'Изменения в этой записи не будут сохранены.', ok: 'Отменить изменения' });
+      if (!ok) return;
+    }
+    newStudent({ force: true });
+  });
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-action]');
+    if (!a) return;
+    const act = a.dataset.action;
+    if (act === 'save') saveResult();
+    else if (act === 'new' || act === 'new-from-results') {
+      if (act === 'new-from-results' && isBlank() && !state.editingId) { showView('eval'); setTimeout(() => $('#studentName').focus(), 100); return; }
+      newStudent();
+    }
+    else if (act === 'reset') resetScores();
+  });
+
+  // Ctrl/Cmd+S — сохранить
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' || (e.ctrlKey || e.metaKey) && e.code === 'KeyS') {
+      e.preventDefault();
+      if (currentView === 'eval') saveResult();
+    }
+  });
+
+  window.addEventListener('beforeunload', () => saveDraft());
+
+  /* ================== Вкладки ================== */
+  let currentView = 'eval';
+  function showView(v) {
+    currentView = v;
+    $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
+    $$('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+    document.body.classList.toggle('on-eval', v === 'eval');
+    if (v === 'results') renderResults();
+  }
+  $$('.tab').forEach(t => t.addEventListener('click', () => { showView(t.dataset.view); window.scrollTo({ top: 0 }); }));
+
+  /* ================== Таблица результатов ================== */
+  function filteredRecords() {
+    const q = $('#search').value.trim().toLowerCase();
+    const f = $('#filterExam').value;
+    const sort = $('#sortBy').value;
+    let list = records.map(r => ({ r, t: computeTotals(r) }))
+      .filter(({ r }) => (f === 'all' || r.exam === f) && (!q || r.name.toLowerCase().includes(q)));
+    const cmp = {
+      'date': (a, b) => b.r.updatedAt - a.r.updatedAt,
+      'name': (a, b) => a.r.name.localeCompare(b.r.name, 'ru'),
+      'score-desc': (a, b) => b.t.total - a.t.total || a.r.name.localeCompare(b.r.name, 'ru'),
+      'score-asc': (a, b) => a.t.total - b.t.total || a.r.name.localeCompare(b.r.name, 'ru'),
+    }[sort];
+    return list.sort(cmp);
+  }
+
+  function renderResults() {
+    const c = $('#tabCount');
+    c.textContent = records.length;
+    c.classList.toggle('zero', records.length === 0);
+
+    const all = records.map(computeTotals);
+    const complete = all.filter(t => t.complete);
+    $('#stCount').textContent = records.length;
+    $('#stAvg').innerHTML = complete.length ? `${(complete.reduce((a, t) => a + t.total, 0) / complete.length).toFixed(1).replace('.', ',')} <small>/ 100</small>` : '—';
+    $('#stMax').innerHTML = complete.length ? `${Math.max(...complete.map(t => t.total))} <small>/ 100</small>` : '—';
+    $('#stDraft').textContent = all.length - complete.length;
+
+    const list = filteredRecords();
+    $('#tbody').innerHTML = list.map(({ r, t }, i) => {
+      const c = scoreColor(t.total);
+      return `<tr data-id="${r.id}">
+        <td class="hide-sm muted">${i + 1}</td>
+        <td class="name-cell" data-open>${esc(r.name)}${state.editingId === r.id ? ' <span class="pill draft" style="margin-left:4px">редактируется</span>' : ''}</td>
+        <td><span class="pill ${r.exam}">${r.exam === 'interior' ? 'Интерьер' : 'Остановка'}</span></td>
+        <td><span class="score-pill" style="background:${c.bg};color:${c.fg}">${t.total}</span> <span class="muted" style="font-size:12px">/ 100</span></td>
+        <td class="hide-sm">${t.complete ? '<span class="pill done">Завершено</span>' : `<span class="pill draft">${t.filled} из ${t.count}</span>`}</td>
+        <td class="hide-sm muted nowrap">${fmtDate(r.updatedAt)}</td>
+        <td><div class="row-actions">
+          <button class="icon-btn" data-open title="Открыть">${ICONS.eye}</button>
+          <button class="icon-btn" data-edit title="Редактировать">${ICONS.edit}</button>
+          <button class="icon-btn del" data-del title="Удалить">${ICONS.trash}</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+
+    const empty = $('#emptyState');
+    if (!records.length) {
+      empty.innerHTML = `<div class="empty"><div class="ico">${ICONS.doc}</div><h3>Пока нет сохранённых результатов</h3><p>Оцените первого студента и нажмите «Сохранить результат».</p><button class="btn primary" data-action="new-from-results" style="margin-top:8px">Начать оценивание</button></div>`;
+    } else if (!list.length) {
+      empty.innerHTML = `<div class="empty"><h3>Ничего не найдено</h3><p>Измените запрос или фильтр.</p></div>`;
+    } else empty.innerHTML = '';
+  }
+
+  $('#tbody').addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-id]');
+    if (!tr) return;
+    const id = tr.dataset.id;
+    if (e.target.closest('[data-del]')) deleteRecord(id);
+    else if (e.target.closest('[data-edit]')) editRecord(id);
+    else if (e.target.closest('[data-open]')) openView(id);
+  });
+  ['#search', '#filterExam', '#sortBy'].forEach(s => $(s).addEventListener('input', renderResults));
+
+  /* ================== Просмотр записи ================== */
+  let viewingId = null;
+  function openView(id) {
+    const r = records.find(r => r.id === id);
+    if (!r) return;
+    viewingId = id;
+    const t = computeTotals(r);
+    const crit = criteriaOf(r.exam);
+    $('#viewBody').innerHTML = `
+      ${resultCardHTML(r, t)}
+      <div class="detail">
+        ${SECTION_META.map((s, si) => `
+          <div class="card detail-sec">
+            <h4><span><span style="color:${s.color}">●</span> ${si + 1}. ${s.title}</span><span>${t.sections[s.key].sum} / ${t.sections[s.key].max}</span></h4>
+            ${crit.filter(c => c.section === s.key).map(c => {
+              const v = r.scores[c.id];
+              return `<div class="detail-row"><span><span class="muted">${c.code}</span>&nbsp; ${esc(c.name)}</span>${typeof v === 'number' ? `<b>${v} / ${c.max}</b>` : `<b class="empty-v">не оценено / ${c.max}</b>`}</div>`;
+            }).join('')}
+          </div>`).join('')}
+        ${r.comment ? `<div class="card pad"><label class="field-label">Комментарий комиссии</label><div style="white-space:pre-wrap">${esc(r.comment)}</div></div>` : ''}
+        <p class="muted" style="font-size:12px;margin:12px 2px 0">Создано: ${fmtDate(r.createdAt)}${r.updatedAt !== r.createdAt ? ` · Изменено: ${fmtDate(r.updatedAt)}` : ''}</p>
+      </div>`;
+    $('#viewOverlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeView() {
+    $('#viewOverlay').classList.remove('show');
+    document.body.style.overflow = '';
+    viewingId = null;
+  }
+  $('#viewOverlay').addEventListener('click', e => { if (e.target.id === 'viewOverlay' || e.target.closest('[data-close]')) closeView(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#viewOverlay').classList.contains('show') && !$('#confirmOverlay').classList.contains('show')) closeView(); });
+  $('#vEdit').addEventListener('click', () => viewingId && editRecord(viewingId));
+  $('#vDelete').addEventListener('click', async () => { if (viewingId && await deleteRecord(viewingId)) closeView(); });
+  $('#vPrint').addEventListener('click', () => {
+    document.body.classList.add('printing');
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing'), 300);
+  });
+
+  /* ================== Экспорт CSV ================== */
+  $('#exportCsv').addEventListener('click', () => {
+    if (!records.length) { toast('Нет результатов для экспорта', 'err'); return; }
+    const list = records.map(r => ({ r, t: computeTotals(r) })).sort((a, b) => a.r.createdAt - b.r.createdAt);
+    const maxCrit = 15;
+    const head = ['№', 'ФИО', 'Экзамен',
+      'Дизайн-концепция (из 40)', 'Техническое исполнение (из 40)', 'Презентация и защита (из 10)', 'Проектный альбом (из 10)',
+      'Итого (из 100)', 'Статус', 'Заполнено критериев', 'Дата оценивания', 'Комментарий'];
+    const critCodes = criteriaOf('interior').map(c => c.code); // структура кодов одинакова для обоих заданий
+    critCodes.forEach(code => head.push(`Критерий ${code}`));
+    const cell = v => {
+      const s = String(v ?? '');
+      return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const rows = list.map(({ r, t }, i) => {
+      const crit = criteriaOf(r.exam);
+      return [i + 1, r.name, EXAMS[r.exam].title,
+        t.sections.concept.sum, t.sections.tech.sum, t.sections.present.sum, t.sections.album.sum,
+        t.total, t.complete ? 'Завершено' : 'Не завершено', `${t.filled}/${t.count}`, fmtDate(r.updatedAt), r.comment || '',
+        ...critCodes.map(code => { const c = crit.find(c => c.code === code); const v = c && r.scores[c.id]; return typeof v === 'number' ? v : ''; }),
+      ];
+    });
+    const csv = '\uFEFF' + [head, ...rows].map(row => row.map(cell).join(';')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    const d = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = `Результаты_экзамена_Дизайн_${d.toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(`Экспортировано записей: ${list.length}`);
+  });
+
+  /* ================== Синхронизация между вкладками ================== */
+  window.addEventListener('storage', e => {
+    if (e.key === LS_RECORDS) { records = loadRecords(); renderResults(); updateAll(); }
+  });
+
+  /* ================== Старт ================== */
+  fillForm();
+  renderResults();
+})();
+</script>
+</body>
+</html>
