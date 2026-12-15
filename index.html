@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Экзамен по специальности «Дизайн» — оценивание</title>
+<meta name="claude:search" content="Оценочный лист экзаменационной комиссии по специальности «Дизайн»: преподаватель вводит ФИО студента, выбирает задание (дизайн интерьера или автобусной остановки) и выставляет баллы по критериям, итог из 100 считается автоматически. Светлый минималистичный интерфейс с карточками критериев, кнопками плюс и минус, прогрессом и итоговой карточкой. Есть вкладка с таблицей результатов, редактированием, удалением и экспортом в CSV.">
 <style>
   :root {
     --bg: #f5f6fa;
@@ -388,6 +389,10 @@
 </style>
 </head>
 <body class="on-eval">
+<div id="nojs" style="background:#fff6e6;border-bottom:1px solid #f5d9a8;color:#8a4b00;padding:14px 20px;font-size:15px;text-align:center">
+  <b>Критерии для выставления баллов не загрузились.</b> Похоже, файл открыт во встроенном просмотре (мессенджер, почта, облачный диск), где скрипты не работают.
+  Скачайте файл и откройте его в браузере — Chrome, Safari, Edge или Firefox.
+</div>
 
 <header class="top">
   <div class="container top-inner">
@@ -603,6 +608,9 @@
 <script>
 (() => {
   'use strict';
+  document.getElementById('nojs')?.remove();
+  const IN_CLAUDE = typeof window.claude?.use === 'function';
+  if (IN_CLAUDE) document.getElementById('vPrint').style.display = 'none';
 
   /* ================== Конфигурация экзаменов ================== */
   const SECTION_META = [
@@ -693,8 +701,59 @@
   }
   function saveRecords() {
     try { localStorage.setItem(LS_RECORDS, JSON.stringify(records)); return true; }
-    catch (e) { toast('Не удалось сохранить: хранилище браузера недоступно', 'err'); return false; }
+    catch (e) { if (!IN_CLAUDE) toast('Не удалось сохранить: хранилище браузера недоступно', 'err'); return false; }
   }
+  // ---- Облачное хранение (когда сайт открыт по ссылке Claude) ----
+  const LS_SYNCED = 'designExam.synced.v1';
+  let remote = null;
+  const getSynced = () => { try { return new Set(JSON.parse(localStorage.getItem(LS_SYNCED)) || []); } catch { return new Set(); } };
+  const setSynced = set => { try { localStorage.setItem(LS_SYNCED, JSON.stringify([...set])); } catch {} };
+  async function pushRemote(rec) {
+    if (!remote) return;
+    try {
+      await remote.db.doc(remote.base + '/' + rec.id).set(JSON.parse(JSON.stringify(rec)));
+      const s = getSynced(); s.add(rec.id); setSynced(s);
+    } catch { toast('Сохранено в браузере, но не в облаке — проверьте интернет', 'err'); }
+  }
+  async function removeRemote(id) {
+    if (!remote) return;
+    try { await remote.db.doc(remote.base + '/' + id).delete(); const s = getSynced(); s.delete(id); setSynced(s); }
+    catch { toast('Не удалось удалить запись из облака', 'err'); }
+  }
+  async function initRemote() {
+    if (!IN_CLAUDE) return;
+    try {
+      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+      if (!db || !user) return;
+      const uidv = await user.id();
+      if (!uidv) return;
+      const base = 'data/users/' + uidv;
+      const snap = await db.collection(base).get();
+      remote = { db, base };
+      const fromServer = !snap.metadata?.fromCache;
+      const byId = new Map(records.map(r => [r.id, r]));
+      const remoteIds = new Set();
+      snap.docs.forEach(d => {
+        const r = d.data();
+        if (!r || !r.id || !EXAMS[r.exam]) return;
+        remoteIds.add(r.id);
+        const loc = byId.get(r.id);
+        if (!loc || (r.updatedAt || 0) > (loc.updatedAt || 0)) byId.set(r.id, { ...r, scores: { ...(r.scores || {}) } });
+      });
+      const synced = getSynced();
+      if (fromServer) for (const id of [...byId.keys()]) if (!remoteIds.has(id) && synced.has(id)) byId.delete(id);
+      records = [...byId.values()];
+      try { localStorage.setItem(LS_RECORDS, JSON.stringify(records)); } catch {}
+      for (const r of records) {
+        const rd = snap.docs.find(d => d.data()?.id === r.id)?.data();
+        if (!rd || (rd.updatedAt || 0) < (r.updatedAt || 0)) await pushRemote(r);
+        else { synced.add(r.id); }
+      }
+      setSynced(new Set([...getSynced(), ...remoteIds]));
+      renderResults(); updateAll();
+    } catch {}
+  }
+
   function saveDraft() {
     try { localStorage.setItem(LS_DRAFT, JSON.stringify(state)); } catch {}
   }
@@ -1081,7 +1140,8 @@
       rec = { id: uid(), name, exam: state.exam, scores, comment: state.comment.trim(), createdAt: now, updatedAt: now };
       records.push(rec);
     }
-    if (!saveRecords()) return;
+    saveRecords();
+    pushRemote(rec);
     state.editingId = rec.id;
     state.name = name;
     $('#studentName').value = name;
@@ -1149,6 +1209,7 @@
     if (!ok) return false;
     records = records.filter(x => x.id !== id);
     saveRecords();
+    removeRemote(id);
     if (state.editingId === id) { state.editingId = null; baseline = JSON.stringify(snapshot(emptyState(state.exam))); saveDraft(); updateAll(); }
     renderResults();
     toast('Запись удалена');
@@ -1301,7 +1362,7 @@
   });
 
   /* ================== Экспорт CSV ================== */
-  $('#exportCsv').addEventListener('click', () => {
+  $('#exportCsv').addEventListener('click', async () => {
     if (!records.length) { toast('Нет результатов для экспорта', 'err'); return; }
     const list = records.map(r => ({ r, t: computeTotals(r) })).sort((a, b) => a.r.createdAt - b.r.createdAt);
     const maxCrit = 15;
@@ -1324,10 +1385,18 @@
     });
     const csv = '\uFEFF' + [head, ...rows].map(row => row.map(cell).join(';')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
     const d = new Date();
+    const filename = `Результаты_экзамена_Дизайн_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.csv`;
+    if (IN_CLAUDE) {
+      const dl = await claude.use('downloads');
+      if (!dl) { toast('Скачивание недоступно в этом окне — откройте сайт в браузере', 'err'); return; }
+      try { await dl.save({ filename, data: blob }); toast(`Экспортировано записей: ${list.length}`); }
+      catch (e) { if (e?.code !== 'declined') toast('Не удалось сохранить файл', 'err'); }
+      return;
+    }
+    const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `Результаты_экзамена_Дизайн_${d.toISOString().slice(0, 10)}.csv`;
+    a.download = filename;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     toast(`Экспортировано записей: ${list.length}`);
@@ -1341,6 +1410,7 @@
   /* ================== Старт ================== */
   fillForm();
   renderResults();
+  initRemote();
 })();
 </script>
 </body>
